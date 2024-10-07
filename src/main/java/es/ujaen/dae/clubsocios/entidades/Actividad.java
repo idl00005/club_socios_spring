@@ -47,8 +47,8 @@ public class Actividad {
         this.solicitudes = new HashMap<>();
     }
 
-    public void crearSolicitud(int nAcompaniantes){
-        Solicitud newSolicitud = new Solicitud(nAcompaniantes);
+    public void crearSolicitud(int nAcompaniantes, Usuario solicitante){
+        Solicitud newSolicitud = new Solicitud(nAcompaniantes, solicitante);
         //solicitudes.put(newSolicitud.getId(),newSolicitud);
     }
 

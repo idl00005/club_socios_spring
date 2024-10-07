@@ -1,16 +1,24 @@
 package es.ujaen.dae.clubsocios.entidades;
 
-public class Solicitud {
-    private static long id;
-    private int nAcompaniantes;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
-    public Solicitud(int nAcompaniantes){
+@Component
+public class Solicitud {
+    private static long idCounter = 0;
+    private long id;
+    private int nAcompaniantes;
+    private final Usuario solicitante;
+
+    @Autowired
+    public Solicitud(int nAcompaniantes, Usuario solicitante){
         this.id = generarId();
         this.nAcompaniantes = nAcompaniantes;
+        this.solicitante = solicitante;
     }
 
     private static long generarId(){
-        return ++id;
+        return ++idCounter;
     }
 
     public void eliminarAcompaniantes(int n){
@@ -25,7 +33,7 @@ public class Solicitud {
         nAcompaniantes += n;
     }
 
-    public static long getId() {
+    public long getId() {
         return id;
     }
 
