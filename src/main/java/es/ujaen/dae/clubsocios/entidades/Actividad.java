@@ -2,8 +2,8 @@ package es.ujaen.dae.clubsocios.entidades;
 
 import jakarta.validation.constraints.*;
 
-import java.security.KeyStore.Entry;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -31,7 +31,7 @@ public class Actividad {
 
     @Future
     private LocalDate fechaFinInscripcion;
-    private Map<Integer,Solicitud> solicitudes;
+    private Map<Long,Solicitud> solicitudes;
 
     public Actividad(long id, String titulo, String descripcion, int precio, int temporada, int plazasDisponibles,
             LocalDate fechaCelebracion, LocalDate fechaIniInscripcion, LocalDate fechaFinInscripcion) {
@@ -47,17 +47,14 @@ public class Actividad {
         this.solicitudes = new HashMap<>();
     }
 
-    public void crearSolicitud(int nAcompaniantes, Usuario solicitante){
-        Solicitud newSolicitud = new Solicitud(nAcompaniantes, solicitante);
-        //solicitudes.put(newSolicitud.getId(),newSolicitud);
+    public Solicitud crearSolicitud(int nAcompaniantes, Usuario solicitante){
+        Solicitud newSolicitud = new Solicitud(nAcompaniantes, solicitante, this);
+        solicitudes.put(newSolicitud.getId(),newSolicitud);
+        return newSolicitud;
     }
 
     public long getId() {
         return id;
-    }
-
-    public void setId(long id) {
-        this.id = id;
     }
 
     public String getTitulo() {
@@ -124,11 +121,7 @@ public class Actividad {
         this.fechaFinInscripcion = fechaFinInscripcion;
     }
 
-    public Map<Integer, Solicitud> getSolicitudes() {
-        return solicitudes;
-    }
-
-    public void setSolicitudes(Map<Integer, Solicitud> solicitudes) {
-        this.solicitudes = solicitudes;
+    public ArrayList<Solicitud> getSolicitudes() {
+        return solicitudes.values().stream().collect(ArrayList::new, ArrayList::add, ArrayList::addAll);
     }
 }
