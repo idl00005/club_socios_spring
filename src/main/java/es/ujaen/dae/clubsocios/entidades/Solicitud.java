@@ -13,6 +13,7 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class Solicitud {
     private static long idCounter = 0;
+
     private final long id;
     @PositiveOrZero
     private int nAcompaniantes;
@@ -41,6 +42,18 @@ public class Solicitud {
 
     public void aniadirAcompaniantes(@Positive int n){
         nAcompaniantes += n;
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public int getNAcompaniantes() {
+        return nAcompaniantes;
+    }
+
+    public Usuario getSolicitante() {
+        return solicitante;
     }
 
 }
