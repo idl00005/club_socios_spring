@@ -4,16 +4,33 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+
+import jakarta.validation.constraints.*;
+
+
 public class Usuario {
+    @NotBlank
     private String nombre;
+
+    @NotBlank
     private String apellidos;
+
+    @NotBlank
     private String email;
+
+    @NotBlank @PositiveOrZero
     private String telefono;
+
+    @NotBlank
     private String password;
+
+    @NotBlank
     private boolean rol;
+
+    @NotBlank
     private boolean cuotaPagada;
     List<Solicitud> solicitudes;
-    
+
     public Usuario(String nombre, String apellidos, String email, String telefono, String password, boolean rol,
             boolean cuotaPagada) {
         this.nombre = nombre;
@@ -28,6 +45,26 @@ public class Usuario {
 
     public String getEmail() {
         return email;
+    }
+
+    public String getNombre(){
+        return nombre;
+    }
+
+    public String getApellidos(){
+        return apellidos;
+    }
+
+    public String getTelefono(){
+        return telefono;
+    }
+
+    public boolean isRol() {
+        return rol;
+    }
+
+    public boolean isCuotaPagada() {
+        return cuotaPagada;
     }
 
     public String getPassword() {
