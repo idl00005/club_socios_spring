@@ -11,7 +11,7 @@ public class TestSolicitud {
     @BeforeEach
     public void setUp() {
         Usuario solicitante = new Usuario("nombre", "apellidos", "email", "telefono", "password", true, true);
-        Actividad actividad = new Actividad(1, "titulo", "descripcion", 10, 2021, 10, null, null, null);
+        Actividad actividad = new Actividad("titulo", "descripcion", 10, 2021, 10, null, null, null);
         actividad.crearSolicitud(2, solicitante);
         solicitud = actividad.getSolicitudes().get(0);
     }

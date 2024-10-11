@@ -2,6 +2,7 @@ package es.ujaen.dae.clubsocios.entidades;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class Usuario {
     private String nombre;
@@ -39,5 +40,18 @@ public class Usuario {
 
     public List<Solicitud> getSolicitudes(){
         return solicitudes;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Usuario usuario = (Usuario) o;
+        return email.equals(usuario.email);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(email);
     }
 }

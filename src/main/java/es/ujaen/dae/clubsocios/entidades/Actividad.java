@@ -1,13 +1,21 @@
 package es.ujaen.dae.clubsocios.entidades;
 
 import jakarta.validation.constraints.*;
+import org.springframework.stereotype.Component;
+import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
+@Component
+@Validated
 public class Actividad {
+
+    private static long idCounter = 0;
     @PositiveOrZero
     private long id;
 
@@ -33,9 +41,9 @@ public class Actividad {
     private LocalDate fechaFinInscripcion;
     private Map<Long,Solicitud> solicitudes;
 
-    public Actividad(long id, String titulo, String descripcion, int precio, int temporada, int plazasDisponibles,
+    public Actividad(String titulo, String descripcion, int precio, int temporada, int plazasDisponibles,
             LocalDate fechaCelebracion, LocalDate fechaIniInscripcion, LocalDate fechaFinInscripcion) {
-        this.id = id;
+        this.id = ++idCounter;
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.precio = precio;
@@ -51,6 +59,16 @@ public class Actividad {
         Solicitud newSolicitud = new Solicitud(nAcompaniantes, solicitante, this);
         solicitudes.put(newSolicitud.getId(),newSolicitud);
         return newSolicitud;
+    }
+
+    /**
+     * Comprobamos manualmente lo que Spring no puede validar mediante anotaciones.
+     * Una reserva termina de ser válida si la fecha de inicio de inscripción es anterior a la de fin,
+     * y también si la fecha de celebración es después del fin del plazo de inscripción.
+     * @return true si la actividad es válida, false si no lo es
+     */
+    public boolean esValida() {
+        return fechaIniInscripcion.isBefore(fechaFinInscripcion) && fechaCelebracion.isAfter(fechaFinInscripcion);
     }
 
     public long getId() {
@@ -123,5 +141,13 @@ public class Actividad {
 
     public ArrayList<Solicitud> getSolicitudes() {
         return solicitudes.values().stream().collect(ArrayList::new, ArrayList::add, ArrayList::addAll);
+    }
+
+    public List<Solicitud> getSolicitudesPorUsuario(Usuario usuario) {
+        return solicitudes.values().stream()
+                .filter(solicitud->
+                        solicitud.getSolicitante().equals(usuario)
+                )
+                .collect(Collectors.toList());
     }
 }
