@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+
 @Service
 public class ServicioSocios {
     private Map<String, Usuario> socios = new HashMap<>();
@@ -27,6 +28,19 @@ public class ServicioSocios {
     public void realizarSolicitud(Usuario usuario, Actividad actividad, int nAcompaniantes){
         Solicitud solicitud = actividad.crearSolicitud(nAcompaniantes, usuario);
         usuario.addSolicitud(solicitud);
+    }
+
+    public void nuevoSocio(Usuario usuario){
+        if(usuario!=null){
+            socios.put(usuario.getEmail(), usuario);
+        }
+    }
+
+    public Usuario buscarSocio(String email){
+        if(socios.get(email)!=null){
+            return socios.get(email);
+        }
+
     }
 
     public ArrayList<Actividad> visualizarActividades(Usuario u){

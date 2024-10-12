@@ -30,6 +30,7 @@ public class Usuario {
     @NotBlank
     private boolean cuotaPagada;
     List<Solicitud> solicitudes;
+    List<Actividad>ActividadesInscritas;
 
     public Usuario(String nombre, String apellidos, String email, String telefono, String password, boolean rol,
             boolean cuotaPagada) {
@@ -77,6 +78,14 @@ public class Usuario {
 
     public List<Solicitud> getSolicitudes(){
         return solicitudes;
+    }
+
+    public List<Actividad>getActividadesInscritas(){
+        return ActividadesInscritas;
+    }
+
+    public void addActividadInscrita(Actividad act){
+        ActividadesInscritas.add(act);
     }
 
     @Override
