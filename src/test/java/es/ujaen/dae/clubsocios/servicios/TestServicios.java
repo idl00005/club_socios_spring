@@ -1,0 +1,90 @@
+package es.ujaen.dae.clubsocios.servicios;
+
+import es.ujaen.dae.clubsocios.entidades.Actividad;
+import es.ujaen.dae.clubsocios.entidades.Usuario;
+import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
+import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
+import jakarta.validation.ConstraintViolationException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.annotation.DirtiesContext;
+
+import java.time.LocalDate;
+
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+@SpringBootTest(classes = es.ujaen.dae.clubsocios.app.clubSocios.class)
+class TestServicios {
+
+	@Autowired
+	ServicioDirectivos servicioDirectivos;
+
+	@Autowired
+	ServicioSocios servicioSocios;
+
+	@BeforeEach
+	void prepararTest() {
+		Usuario usuario = new Usuario("usuario1", "apellidos1", "usuario1@email.com", "661661661", "usuario1", false, true);
+		servicioDirectivos.crearNuevoSocio(usuario);
+
+		usuario = new Usuario("usuario2", "apellidos2", "usuario2@email.com", "662662662", "usuario2", false, true);
+		servicioDirectivos.crearNuevoSocio(usuario);
+	}
+
+	@Test
+	@DirtiesContext
+	void testLogin() {
+		// Usuario existente
+		assertEquals(true, servicioDirectivos.login("usuario1@email.com", "usuario1"));
+
+		// Usuario inexistente
+		assertEquals(false, servicioDirectivos.login("inexistente@email.com", "noexiste"));
+	}
+
+	@Test
+	@DirtiesContext
+	void testAniadirUsuarioInvalido() {
+		// Usuario con email inválido
+		Usuario usuarioInvalido = new Usuario("pepe", "perez", "eMaIlINVALIDO", "6659", "clave", false, true);
+		assertThatThrownBy(() -> servicioDirectivos.crearNuevoSocio(usuarioInvalido)).isInstanceOf(ConstraintViolationException.class);
+	}
+
+	@Test
+	@DirtiesContext
+	void testAniadirUsuarioExistente() {
+		// Usuario ya registrado (añadido en el primer método prepararTest())
+		Usuario usuarioExistente = new Usuario("usuario1", "apellidos1", "usuario1@email.com", "661661661", "usuario1", false, true);
+		assertThatThrownBy(() -> servicioDirectivos.crearNuevoSocio(usuarioExistente)).isInstanceOf(UsuarioYaRegistrado.class);
+	}
+
+
+	@Test
+	@DirtiesContext
+	void testAniadirActividadInvalida() {
+		// Violamos la restricción de que la fecha de inicio de inscripción debe ser actual o futura.
+		LocalDate inicioInscripcion = LocalDate.of(2020, 10, 20);
+		LocalDate finInscripcion = LocalDate.of(2024, 10, 29);
+		LocalDate fechaCelebracion = LocalDate.of(2025, 1, 10);
+
+		Actividad actividadInvalida =
+				new Actividad("actividad1", "descripcion", 13, 2024,
+						5, fechaCelebracion, inicioInscripcion, finInscripcion);
+
+		// Esta restricción debería ser comprobada por Spring Validation
+		assertThatThrownBy(() -> servicioDirectivos.aniadirActividad(actividadInvalida)).isInstanceOf(ConstraintViolationException.class);
+
+
+		// Violamos la restricción de que la fecha de inicio de inscripción debe ser anterior a la de fin de inscripción.
+		// Al no ser comprobado por Bean Validation, el método debe lanzar una excepción personalizada.
+		inicioInscripcion = LocalDate.of(2025, 10, 20);
+		finInscripcion = LocalDate.of(2024, 12, 20);
+		Actividad actividadInvalida2 = new Actividad("actividad1", "descripcion", 13, 2024,
+				5, fechaCelebracion, inicioInscripcion, finInscripcion);
+		assertThatThrownBy(() -> servicioDirectivos.aniadirActividad(actividadInvalida2)).isInstanceOf(ActividadInvalida.class);
+	}
+
+}

@@ -4,13 +4,14 @@ import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-
+@Validated
 @Service
 public class ServicioSocios {
     private Map<String, Usuario> socios = new HashMap<>();
@@ -40,7 +41,7 @@ public class ServicioSocios {
         if(socios.get(email)!=null){
             return socios.get(email);
         }
-
+        return null;
     }
 
     public ArrayList<Actividad> visualizarActividades(Usuario u){

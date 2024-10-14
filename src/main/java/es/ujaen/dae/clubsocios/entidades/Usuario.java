@@ -15,22 +15,20 @@ public class Usuario {
     @NotBlank
     private String apellidos;
 
-    @NotBlank
+    @Email
     private String email;
 
-    @NotBlank @PositiveOrZero
+    @Pattern(regexp = "^(\\+34|0034|34)?[6789]\\d{8}$")
     private String telefono;
 
     @NotBlank
     private String password;
 
-    @NotBlank
     private boolean rol;
 
-    @NotBlank
     private boolean cuotaPagada;
     List<Solicitud> solicitudes;
-    List<Actividad>ActividadesInscritas;
+    List<Actividad> ActividadesInscritas;
 
     public Usuario(String nombre, String apellidos, String email, String telefono, String password, boolean rol,
             boolean cuotaPagada) {
