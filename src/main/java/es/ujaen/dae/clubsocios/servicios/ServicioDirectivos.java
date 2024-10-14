@@ -4,6 +4,8 @@ import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -16,12 +18,11 @@ import java.util.Map;
 public class ServicioDirectivos {
     Map<Long ,Actividad> actividades = new HashMap<>();
     Map<String,Usuario> directivo = new HashMap<>();
-    ServicioSocios servicioSocios = new ServicioSocios();
+    @Autowired
+    ServicioSocios servicioSocios;
 
-    public void crearNuevoSocio(@Valid Usuario usr){
-        if(usr!=null){
+    public void crearNuevoSocio(@Valid @NotNull Usuario usr){
             servicioSocios.nuevoSocio(usr);
-        }
     }
 
     public void aniadirActividad(@Valid Actividad actividad){
@@ -31,12 +32,15 @@ public class ServicioDirectivos {
         actividades.put(actividad.getId(), actividad);
     }
 
-    public boolean login(String email, String clave){
-        if(servicioSocios.buscarSocio(email).getPassword()==clave){
-            return true;
-        }else{
-            return false;
+    public boolean login(String email, String clave) {
+        if (servicioSocios.buscarSocio(email) != null) {
+            if (servicioSocios.buscarSocio(email).getPassword() == clave) {
+                return true;
+            } else {
+                return false;
+            }
         }
+        return false;
     }
 
     public void revisarSolicitudes(Usuario usuario, Actividad actividad){

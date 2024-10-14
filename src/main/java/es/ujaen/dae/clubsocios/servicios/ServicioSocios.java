@@ -3,6 +3,7 @@ package es.ujaen.dae.clubsocios.servicios;
 import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
+import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -33,7 +34,11 @@ public class ServicioSocios {
 
     public void nuevoSocio(Usuario usuario){
         if(usuario!=null){
-            socios.put(usuario.getEmail(), usuario);
+            if(!socios.containsKey(usuario.getEmail())){
+                socios.put(usuario.getEmail(), usuario);
+            }else{
+                throw new UsuarioYaRegistrado();
+            }
         }
     }
 
