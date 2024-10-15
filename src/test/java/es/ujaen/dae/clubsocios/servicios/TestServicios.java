@@ -3,6 +3,7 @@ package es.ujaen.dae.clubsocios.servicios;
 import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
+import es.ujaen.dae.clubsocios.excepciones.SolicitudInvalida;
 import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
 import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
@@ -85,6 +86,43 @@ class TestServicios {
 		Actividad actividadInvalida2 = new Actividad("actividad1", "descripcion", 13, 2024,
 				5, fechaCelebracion, inicioInscripcion, finInscripcion);
 		assertThatThrownBy(() -> servicioDirectivos.aniadirActividad(actividadInvalida2)).isInstanceOf(ActividadInvalida.class);
+	}
+
+	@Test
+	@DirtiesContext
+	void testAniadirSolicitudInvalida() {
+		LocalDate inicioInscripcion = LocalDate.of(2020, 10, 20);
+		LocalDate finInscripcion = LocalDate.of(2024, 10, 29);
+		LocalDate fechaCelebracion = LocalDate.of(2025, 1, 10);
+
+		// Usuario invalido
+		Usuario usuarioInvalido = new Usuario("pepe", "perez", "eMaIlINVALIDO", "6659", "clave", false, true);
+		// Actividad valida
+		Actividad actividad = new Actividad("titulo", "descripcion", 10, 2021, 10, null, null, null);
+
+		// Esta restricción debería ser comprobada por Spring Validation
+		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuarioInvalido,actividad,0)).isInstanceOf(ConstraintViolationException.class);
+
+		// Usuario valido
+		Usuario usuario = servicioSocios.login("usuario1@email.com", "usuario1");
+		// Actividad invalida por Spring validation
+		Actividad actividadInvalidaValidacion =
+				new Actividad("actividad1", "descripcion", 13, 2024,
+						5, fechaCelebracion, inicioInscripcion, finInscripcion);
+
+		// Esta restricción debería ser comprobada por Spring Validation
+		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuario,actividadInvalidaValidacion,0)).isInstanceOf(ConstraintViolationException.class);
+
+		// Violamos la restricción de que la fecha de inicio de inscripción debe ser anterior a la de fin de inscripción.
+		// Al no ser comprobado por Bean Validation, el método debe lanzar una excepción personalizada.
+		inicioInscripcion = LocalDate.of(2025, 10, 20);
+		finInscripcion = LocalDate.of(2024, 12, 20);
+		Actividad actividadInvalidaPersonalizada = new Actividad("actividad1", "descripcion", 13, 2024,
+				5, fechaCelebracion, inicioInscripcion, finInscripcion);
+		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuario,actividadInvalidaPersonalizada,0)).isInstanceOf(ActividadInvalida.class);
+
+		// Comprueba un usuario valido, actividad valida pero número de acompañantes invalidos
+		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuario,actividad,-1)).isInstanceOf(ConstraintViolationException.class);
 	}
 
 }

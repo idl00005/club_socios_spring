@@ -3,7 +3,10 @@ package es.ujaen.dae.clubsocios.servicios;
 import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
+import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
 import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -27,7 +30,10 @@ public class ServicioSocios {
         return null;
     }
 
-    public void realizarSolicitud(Usuario usuario, Actividad actividad, int nAcompaniantes){
+    public void realizarSolicitud(@Valid Usuario usuario, @Valid Actividad actividad,@PositiveOrZero     int nAcompaniantes){
+        if (!actividad.esValida()) {
+            throw new ActividadInvalida();
+        }
         Solicitud solicitud = actividad.crearSolicitud(nAcompaniantes, usuario);
         usuario.addSolicitud(solicitud);
     }
@@ -55,5 +61,11 @@ public class ServicioSocios {
             actividades.add(s.getActividad());
         }
         return actividades;
+    }
+
+    public void modificarAcompaniantesSolicitud( Solicitud s, int n){
+        if(s!=null){
+            s.modificarAcompaniantes(n);
+        }
     }
 }
