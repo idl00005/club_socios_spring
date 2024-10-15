@@ -1,11 +1,12 @@
 package es.ujaen.dae.clubsocios.entidades;
 
-import es.ujaen.dae.clubsocios.excepciones.NAcompaniantesIncorrecto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@SpringBootTest(classes = es.ujaen.dae.clubsocios.app.clubSocios.class)
 public class TestSolicitud {
     private Solicitud solicitud;
     @BeforeEach
@@ -32,22 +33,10 @@ public class TestSolicitud {
     }
 
     @Test
-    public void eliminarAcompaniantesValido() {
-        solicitud.eliminarAcompaniantes(1);
-        assertEquals(1, solicitud.getNAcompaniantes(), "Solicitud nAcompaniantes no tiene el valor esperado");
-        solicitud.eliminarAcompaniantes(3);
-        assertEquals(0, solicitud.getNAcompaniantes(), "Solicitud nAcompaniantes no tiene el valor esperado");
-        assertThrows(NAcompaniantesIncorrecto.class, () -> {
-            solicitud.eliminarAcompaniantes(-1);
-        }, "No debería ser posible eliminar un número negativo de acompañantes");
-    }
-
-    @Test
-    public void aniadirAcompaniantesValido() {
-        solicitud.aniadirAcompaniantes(1);
+    public void modificarAcompaniantesValido() {
+        solicitud.modificarAcompaniantes(1);
         assertEquals(3, solicitud.getNAcompaniantes(), "Solicitud nAcompaniantes no tiene el valor esperado");
-        assertThrows(NAcompaniantesIncorrecto.class, () -> {
-            solicitud.aniadirAcompaniantes(-1);
-        }, "No debería ser posible añadir un número negativo de acompañantes");
+        solicitud.modificarAcompaniantes(-50);
+        assertEquals(0, solicitud.getNAcompaniantes(), "Solicitud nAcompaniantes no tiene el valor esperado");
     }
 }
