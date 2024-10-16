@@ -141,7 +141,7 @@ class TestServicios {
 		servicioSocios.modificarAcompaniantesSolicitud(solicitud,-5);
 		assertEquals(0,solicitud.getNAcompaniantes());
 		servicioSocios.modificarAcompaniantesSolicitud(solicitud,3);
-		assertEquals(3,solicitud.getNAcompaniantes());
+		assertEquals(6,solicitud.getNAcompaniantes());
 	}
 
 

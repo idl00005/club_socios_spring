@@ -6,6 +6,10 @@ import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 /**
  *
  * @author Ignacio Delgado Lobelle
@@ -19,6 +23,8 @@ public class Solicitud {
     // Número de acompañantes
     @PositiveOrZero
     private int nAcompaniantes;
+
+    private LocalDateTime fechaSolicitud;
 
     //Número de plazas que la dirección concede en caso de ser aprobada
     @PositiveOrZero
@@ -40,6 +46,7 @@ public class Solicitud {
         this.nAcompaniantes = nAcompaniantes;
         this.solicitante = solicitante;
         this.plazasConcedidas = 0;
+        this.fechaSolicitud = LocalDateTime.now();
     }
 
     /**
@@ -84,5 +91,9 @@ public class Solicitud {
 
     public void setPlazasConcedidas(int plazasConcedidas) {
         this.plazasConcedidas = plazasConcedidas;
+    }
+
+    public LocalDateTime getFechaSolicitud() {
+        return fechaSolicitud;
     }
 }
