@@ -46,18 +46,6 @@ public class Usuario {
         return email;
     }
 
-    public String getNombre(){
-        return nombre;
-    }
-
-    public String getApellidos(){
-        return apellidos;
-    }
-
-    public String getTelefono(){
-        return telefono;
-    }
-
     public boolean isRol() {
         return rol;
     }
@@ -71,7 +59,9 @@ public class Usuario {
     }
 
     public void addSolicitud(Solicitud solicitud){
-        solicitudes.add(solicitud);
+        if(solicitud != null){
+            solicitudes.add(solicitud);
+        }
     }
 
     public List<Solicitud> getSolicitudes(){

@@ -25,26 +25,9 @@ public class ServicioSocios {
      *
      * Este mapa contiene los objetos de tipo Usuario, indexados por su correo electrónico.
      */
-    private final Map<String, Usuario> socios = new HashMap<>();
 
     @Autowired
     ServicioDirectivos servicioDirectivos;
-
-    /**
-     * @brief Inicia sesión de un socio.
-     * @param email Correo electrónico del usuario que desea iniciar sesión.
-     * @param password Contraseña del usuario.
-     * @return El objeto Usuario si el email y la contraseña coinciden, de lo contrario null.
-     */
-    public Usuario login(String email, String password){
-        Usuario usuario = socios.get(email);
-        if(usuario!=null){
-            if(usuario.getPassword().equals(password)){
-                return usuario;
-            }
-        }
-        return null;
-    }
 
     /**
      * @brief Realiza una solicitud para una actividad.
@@ -60,31 +43,9 @@ public class ServicioSocios {
         Solicitud solicitud = actividad.crearSolicitud(nAcompaniantes, usuario);
 
         // Asociamos la solicitud en la simulación de base de datos
-        socios.get(usuario.getEmail()).addSolicitud(solicitud);
         servicioDirectivos.aniadirSolicitudEnActividad(actividad.getId(), solicitud);
     }
 
-    /**
-     * @brief Registra un nuevo socio.
-     * @param usuario El objeto Usuario que se va a registrar como nuevo socio.
-     * @throws UsuarioYaRegistrado Si el usuario ya está registrado en el sistema.
-     */
-    public void nuevoSocio(@NotNull @Valid Usuario usuario) {
-        if (!socios.containsKey(usuario.getEmail())) {
-            socios.put(usuario.getEmail(), usuario);
-        } else {
-            throw new UsuarioYaRegistrado();
-        }
-    }
-
-    /**
-     * @brief Busca un socio por su correo electrónico.
-     * @param email El correo electrónico del socio que se busca.
-     * @return El objeto Usuario si se encuentra un socio con el email, de lo contrario null.
-     */
-    public Usuario buscarSocio(String email){
-        return socios.get(email);
-    }
 
     /**
      * @brief Visualiza las actividades de un usuario.

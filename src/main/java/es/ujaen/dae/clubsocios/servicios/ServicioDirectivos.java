@@ -3,6 +3,7 @@ import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
+import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,11 +19,14 @@ import java.util.Map;
 public class ServicioDirectivos {
     Map<Long ,Actividad> actividades = new HashMap<>();
     Map<String,Usuario> directivo = new HashMap<>();
-    @Autowired
-    ServicioSocios servicioSocios;
+    private final Map<String, Usuario> socios = new HashMap<>();
 
     public void crearNuevoSocio(@Valid @NotNull Usuario usr){
-            servicioSocios.nuevoSocio(usr);
+            if(!socios.containsKey(usr.getEmail())){
+                socios.put(usr.getEmail(), usr);
+            }else{
+                throw new UsuarioYaRegistrado();
+            }
     }
 
     public void aniadirActividad(@Valid Actividad actividad){
@@ -39,8 +43,8 @@ public class ServicioDirectivos {
     }
 
     public boolean login(String email, String clave) {
-        if (servicioSocios.buscarSocio(email) != null) {
-            if (servicioSocios.buscarSocio(email).getPassword() == clave) {
+        if (socios.get(email) != null) {
+            if (socios.get(email).getPassword() == clave) {
                 return true;
             } else {
                 return false;
