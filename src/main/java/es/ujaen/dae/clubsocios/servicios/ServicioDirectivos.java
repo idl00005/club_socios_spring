@@ -35,9 +35,7 @@ public class ServicioDirectivos {
     public void aniadirSolicitudEnActividad(long idActividad, @Valid Solicitud solicitud) {
         if (actividades.containsKey(idActividad)) {
             Actividad actividad = actividades.get(idActividad);
-
             actividad.aniadirSolicitud(solicitud);
-            actividades.get(idActividad).aniadirSolicitud(solicitud.getNAcompaniantes(), solicitud.getSolicitante());
         }
     }
 
@@ -54,12 +52,6 @@ public class ServicioDirectivos {
         }
     }
 
-    public void eliminarSolicitudEnActividad(@NotNull Solicitud solicitud) {
-        // Se elimina la solicitud de la actividad
-        if (actividades.containsKey(solicitud.getActividad().getId())) {
-            actividades.get(solicitud.getActividad().getId()).eliminarSolicitud(solicitud.getId());
-        }
-    }
 
     public boolean login(String email, String clave) {
         if (servicioSocios.buscarSocio(email) != null) {

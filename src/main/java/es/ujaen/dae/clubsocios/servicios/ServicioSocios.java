@@ -58,7 +58,7 @@ public class ServicioSocios {
         if (!actividad.esValida()) {
             throw new ActividadInvalida();
         }
-        Solicitud solicitud = actividad.aniadirSolicitud(nAcompaniantes, usuario);
+        Solicitud solicitud = new Solicitud(nAcompaniantes, usuario, actividad);
 
         // Si el usuario solicitante tiene la cuota pagada y quedan plazas libres en la actividad, se le asigna
         // automáticamente su plaza
