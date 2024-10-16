@@ -6,6 +6,7 @@ import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
 import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
@@ -30,7 +31,7 @@ public class ServicioSocios {
         return null;
     }
 
-    public void realizarSolicitud(@Valid Usuario usuario, @Valid Actividad actividad,@PositiveOrZero     int nAcompaniantes){
+    public void realizarSolicitud(@Valid Usuario usuario, @Valid Actividad actividad,@PositiveOrZero int nAcompaniantes){
         if (!actividad.esValida()) {
             throw new ActividadInvalida();
         }
@@ -38,13 +39,11 @@ public class ServicioSocios {
         usuario.addSolicitud(solicitud);
     }
 
-    public void nuevoSocio(Usuario usuario){
-        if(usuario!=null){
-            if(!socios.containsKey(usuario.getEmail())){
-                socios.put(usuario.getEmail(), usuario);
-            }else{
-                throw new UsuarioYaRegistrado();
-            }
+    public void nuevoSocio(@NotNull @Valid Usuario usuario){
+        if(!socios.containsKey(usuario.getEmail())){
+            socios.put(usuario.getEmail(), usuario);
+        }else{
+            throw new UsuarioYaRegistrado();
         }
     }
 
@@ -55,7 +54,7 @@ public class ServicioSocios {
         return null;
     }
 
-    public ArrayList<Actividad> visualizarActividades(Usuario u){
+    public ArrayList<Actividad> visualizarActividades(@NotNull Usuario u){
         ArrayList<Actividad> actividades = new ArrayList<>();
         for(Solicitud s: u.getSolicitudes()){
             actividades.add(s.getActividad());
@@ -63,9 +62,7 @@ public class ServicioSocios {
         return actividades;
     }
 
-    public void modificarAcompaniantesSolicitud( Solicitud s, int n){
-        if(s!=null){
-            s.modificarAcompaniantes(n);
-        }
+    public void modificarAcompaniantesSolicitud(@NotNull Solicitud s, int n){
+        s.modificarAcompaniantes(n);
     }
 }
