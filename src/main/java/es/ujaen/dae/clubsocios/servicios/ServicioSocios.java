@@ -67,5 +67,6 @@ public class ServicioSocios {
      */
     public void modificarAcompaniantesSolicitud(@NotNull Solicitud s, int n){
         s.modificarAcompaniantes(n);
+        servicioDirectivos.modificarAcompaniantesSolicitudUsuario(s,n);
     }
 }

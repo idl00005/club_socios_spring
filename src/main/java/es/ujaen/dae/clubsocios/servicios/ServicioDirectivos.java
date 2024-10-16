@@ -89,4 +89,10 @@ public class ServicioDirectivos {
             }
         }
     }
+
+
+    public void modificarAcompaniantesSolicitudUsuario(@NotNull Solicitud solicitud, int n){
+        Usuario solicitante = socios.get(solicitud.getSolicitante().getEmail());
+        solicitante.getSolicitudes().get(solicitante.getSolicitudes().indexOf(solicitud)).modificarAcompaniantes(n);
+    }
 }
