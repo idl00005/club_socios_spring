@@ -6,19 +6,24 @@ import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
-
+/**
+ *
+ * @author Ignacio Delgado Lobelle
+ */
 @Component
 @Validated
 public class Solicitud {
+    // ID de la solicitud
     private static long idCounter = 0;
-
     private final long id;
+    // Número de acompañantes
     @PositiveOrZero
     private int nAcompaniantes;
+    // Usuario que realiza la solicitud
     @NotNull
     @Valid
     private final Usuario solicitante;
-
+    // Actividad a la que se solicita asistir
     @NotNull
     @Valid
     private final Actividad actividad;
@@ -31,10 +36,18 @@ public class Solicitud {
         this.solicitante = solicitante;
     }
 
+    /**
+     * @brief Genera un nuevo identificador único.
+     * @return El nuevo identificador único generado como un valor de tipo long.
+     */
     private static long generarId(){
         return ++idCounter;
     }
 
+    /**
+     * @brief Modifica el número de acompañantes.
+     * @param n El número de acompañantes a agregar (puede ser negativo).
+     */
     public void modificarAcompaniantes(int n){
         if(nAcompaniantes + n < 0){
             nAcompaniantes = 0;
