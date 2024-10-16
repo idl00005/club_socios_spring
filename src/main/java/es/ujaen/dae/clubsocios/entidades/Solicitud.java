@@ -2,7 +2,6 @@ package es.ujaen.dae.clubsocios.entidades;
 
 import jakarta.validation.*;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;

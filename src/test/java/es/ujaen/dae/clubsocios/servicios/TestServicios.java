@@ -4,7 +4,6 @@ import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
-import es.ujaen.dae.clubsocios.excepciones.SolicitudInvalida;
 import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
 import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,8 +15,7 @@ import org.springframework.test.annotation.DirtiesContext;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(classes = es.ujaen.dae.clubsocios.app.clubSocios.class)
 class TestServicios {
@@ -49,10 +47,10 @@ class TestServicios {
 	@DirtiesContext
 	void testLogin() {
 		// Usuario existente
-		assertEquals(true, servicioDirectivos.login("usuario1@email.com", "usuario1"));
+        assertTrue(servicioDirectivos.login("usuario1@email.com", "usuario1"));
 
 		// Usuario inexistente
-		assertEquals(false, servicioDirectivos.login("inexistente@email.com", "noexiste"));
+		assertFalse(servicioDirectivos.login("inexistente@email.com", "noexiste"));
 	}
 
 	@Test
