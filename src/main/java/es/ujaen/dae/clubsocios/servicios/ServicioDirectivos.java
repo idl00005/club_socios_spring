@@ -32,6 +32,12 @@ public class ServicioDirectivos {
         actividades.put(actividad.getId(), actividad);
     }
 
+    public void aniadirSolicitudEnActividad(long idActividad, Solicitud solicitud) {
+        if (actividades.containsKey(idActividad)) {
+            actividades.get(idActividad).crearSolicitud(solicitud.getNAcompaniantes(), solicitud.getSolicitante());
+        }
+    }
+
     public boolean login(String email, String clave) {
         if (servicioSocios.buscarSocio(email) != null) {
             if (servicioSocios.buscarSocio(email).getPassword() == clave) {

@@ -8,11 +8,13 @@ import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Validated
@@ -24,6 +26,9 @@ public class ServicioSocios {
      * Este mapa contiene los objetos de tipo Usuario, indexados por su correo electrónico.
      */
     private final Map<String, Usuario> socios = new HashMap<>();
+
+    @Autowired
+    ServicioDirectivos servicioDirectivos;
 
     /**
      * @brief Inicia sesión de un socio.
@@ -48,12 +53,15 @@ public class ServicioSocios {
      * @param nAcompaniantes Número de acompañantes que el usuario desea añadir a la solicitud.
      * @throws ActividadInvalida Si la actividad no es válida (comprueba la coherencia de las fechas de la actividad).
      */
-    public void realizarSolicitud(@Valid Usuario usuario, @Valid Actividad actividad,@PositiveOrZero int nAcompaniantes){
+    public void realizarSolicitud(@Valid Usuario usuario, @NotNull @Valid Actividad actividad, @PositiveOrZero int nAcompaniantes){
         if (!actividad.esValida()) {
             throw new ActividadInvalida();
         }
         Solicitud solicitud = actividad.crearSolicitud(nAcompaniantes, usuario);
-        usuario.addSolicitud(solicitud);
+
+        // Asociamos la solicitud en la simulación de base de datos
+        socios.get(usuario.getEmail()).addSolicitud(solicitud);
+        servicioDirectivos.aniadirSolicitudEnActividad(actividad.getId(), solicitud);
     }
 
     /**
@@ -75,10 +83,7 @@ public class ServicioSocios {
      * @return El objeto Usuario si se encuentra un socio con el email, de lo contrario null.
      */
     public Usuario buscarSocio(String email){
-        if(socios.get(email)!=null){
-            return socios.get(email);
-        }
-        return null;
+        return socios.get(email);
     }
 
     /**
