@@ -21,6 +21,11 @@ public class ServicioDirectivos {
     Map<String,Usuario> directivo = new HashMap<>();
     private final Map<String, Usuario> socios = new HashMap<>();
 
+    /**
+     *
+     * @param usr
+     * @brief Creación de nuevos usuarios
+     */
     public void crearNuevoSocio(@Valid @NotNull Usuario usr){
             if(!socios.containsKey(usr.getEmail())){
                 socios.put(usr.getEmail(), usr);
@@ -29,6 +34,11 @@ public class ServicioDirectivos {
             }
     }
 
+    /**
+     *
+     * @param actividad
+     * @brief Añadir nuevas actividades
+     */
     public void aniadirActividad(@Valid Actividad actividad){
         if (!actividad.esValida()) {
             throw new ActividadInvalida();
@@ -36,11 +46,20 @@ public class ServicioDirectivos {
         actividades.put(actividad.getId(), actividad);
     }
 
+
     public void aniadirSolicitudEnActividad(long idActividad, Solicitud solicitud) {
         if (actividades.containsKey(idActividad)) {
             actividades.get(idActividad).crearSolicitud(solicitud.getNAcompaniantes(), solicitud.getSolicitante());
         }
     }
+
+    /**
+     *
+     * @param email
+     * @param clave
+     * @brief Método para que el usuario pueda loguearse
+     * @return
+     */
 
     public boolean login(String email, String clave) {
         if (socios.get(email) != null) {
@@ -53,6 +72,11 @@ public class ServicioDirectivos {
         return false;
     }
 
+    /**
+     * @brief Método que permite revisar las solicitudes y aprobar a aquellos socios que cumplan las condiciones
+     * @param usuario
+     * @param actividad
+     */
     public void revisarSolicitudes(Usuario usuario, Actividad actividad){
         List<Solicitud>solicitudes = usuario.getSolicitudes();
         for(int i=0; i<solicitudes.size(); i++){
