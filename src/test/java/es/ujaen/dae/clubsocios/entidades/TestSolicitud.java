@@ -21,6 +21,8 @@ public class TestSolicitud {
         assertTrue(solicitud.getId() >= 1 && solicitud.getId() <= Integer.MAX_VALUE, "Solicitud id no esta en un rango valido");
     }
 
+
+
     @Test
     public void nAcompaniantesValido() {
         assertEquals(2, solicitud.getNAcompaniantes(), "Solicitud nAcompaniantes no tiene el valor esperado");
