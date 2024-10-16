@@ -52,7 +52,7 @@ public class Actividad {
         this.solicitudes = new HashMap<>();
     }
 
-    public Solicitud aniadirSolicitud(int nAcompaniantes, Usuario solicitante){
+    public Solicitud crearSolicitud(int nAcompaniantes, Usuario solicitante){
         Solicitud newSolicitud = new Solicitud(nAcompaniantes, solicitante, this);
         solicitudes.put(newSolicitud.getId(),newSolicitud);
         return newSolicitud;
