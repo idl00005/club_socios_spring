@@ -58,6 +58,10 @@ public class Actividad {
         return newSolicitud;
     }
 
+    public void aniadirSolicitud(int numAcompaniantes, Usuario solicitante){
+        Solicitud solicitud = new Solicitud(numAcompaniantes, solicitante, this);
+        solicitudes.put(solicitud.getId(), solicitud);
+    }
 
     public void aniadirSolicitud(Solicitud solicitud){
         solicitudes.put(solicitud.getId(), solicitud);

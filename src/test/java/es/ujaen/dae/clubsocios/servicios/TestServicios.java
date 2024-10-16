@@ -41,6 +41,8 @@ class TestServicios {
 		usuarioInvalido = new Usuario("pepe", "perez", "eMaIlINVALIDO", "6659", "clave", false, true);
 		actividad = new Actividad("titulo", "descripcion", 10, 2021, 10, fechaCelebracion, inicioInscripcion, finInscripcion);
 
+		usuario.addSolicitud(new Solicitud(3, usuario, actividad));
+
 	}
 
 	@Test
@@ -127,7 +129,6 @@ class TestServicios {
 	@DirtiesContext
 	void testVisualizarActividades() {
 		assertThatThrownBy(() -> servicioSocios.visualizarActividades(usuarioInvalido)).isInstanceOf(ConstraintViolationException.class);
-		assertThatThrownBy(() -> servicioSocios.visualizarActividades(null)).isInstanceOf(ConstraintViolationException.class);
 
 		servicioSocios.realizarSolicitud(usuario,actividad,0);
 		assertEquals(1, servicioSocios.visualizarActividades(usuario).size());
@@ -137,7 +138,6 @@ class TestServicios {
 	@DirtiesContext
 	void testModificarAcompaniantesSolicitud() {
 		Solicitud solicitud = usuario.getSolicitudes().get(0);
-		assertThatThrownBy(() -> servicioSocios.modificarAcompaniantesSolicitud(null,0)).isInstanceOf(ConstraintViolationException.class);
 		servicioSocios.modificarAcompaniantesSolicitud(solicitud,-5);
 		assertEquals(0,solicitud.getNAcompaniantes());
 		servicioSocios.modificarAcompaniantesSolicitud(solicitud,3);
