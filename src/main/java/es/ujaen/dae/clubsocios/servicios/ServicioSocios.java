@@ -13,13 +13,12 @@ import org.springframework.validation.annotation.Validated;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @Validated
 @Service
 public class ServicioSocios {
-    private Map<String, Usuario> socios = new HashMap<>();
+    private final Map<String, Usuario> socios = new HashMap<>();
 
     public Usuario login(String email, String password){
         Usuario usuario = socios.get(email);
@@ -54,7 +53,7 @@ public class ServicioSocios {
         return null;
     }
 
-    public ArrayList<Actividad> visualizarActividades(@NotNull Usuario u){
+    public ArrayList<Actividad> visualizarActividades(@NotNull @Valid Usuario u){
         ArrayList<Actividad> actividades = new ArrayList<>();
         for(Solicitud s: u.getSolicitudes()){
             actividades.add(s.getActividad());

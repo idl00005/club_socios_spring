@@ -27,14 +27,22 @@ class TestServicios {
 
 	@Autowired
 	ServicioSocios servicioSocios;
+	LocalDate inicioInscripcion = LocalDate.of(2024, 10, 20);
+	LocalDate finInscripcion = LocalDate.of(2024, 10, 29);
+	LocalDate fechaCelebracion = LocalDate.of(2025, 1, 10);
+	Usuario usuario;
+	Actividad actividad;
+	Usuario usuarioInvalido;
 
 	@BeforeEach
 	void prepararTest() {
-		Usuario usuario = new Usuario("usuario1", "apellidos1", "usuario1@email.com", "661661661", "usuario1", false, true);
+		usuario = new Usuario("usuario1", "apellidos1", "usuario1@email.com", "661661661", "usuario1", false, true);
 		servicioDirectivos.crearNuevoSocio(usuario);
+		servicioDirectivos.crearNuevoSocio(new Usuario("usuario2", "apellidos2", "usuario2@email.com", "662662662", "usuario2", false, true));
 
-		usuario = new Usuario("usuario2", "apellidos2", "usuario2@email.com", "662662662", "usuario2", false, true);
-		servicioDirectivos.crearNuevoSocio(usuario);
+		usuarioInvalido = new Usuario("pepe", "perez", "eMaIlINVALIDO", "6659", "clave", false, true);
+		actividad = new Actividad("titulo", "descripcion", 10, 2021, 10, fechaCelebracion, inicioInscripcion, finInscripcion);
+
 	}
 
 	@Test
@@ -68,13 +76,11 @@ class TestServicios {
 	@DirtiesContext
 	void testAniadirActividadInvalida() {
 		// Violamos la restricción de que la fecha de inicio de inscripción debe ser actual o futura.
-		LocalDate inicioInscripcion = LocalDate.of(2020, 10, 20);
-		LocalDate finInscripcion = LocalDate.of(2024, 10, 29);
-		LocalDate fechaCelebracion = LocalDate.of(2025, 1, 10);
+		LocalDate inicioInscripcion2 = LocalDate.of(2020, 10, 20);
 
 		Actividad actividadInvalida =
 				new Actividad("actividad1", "descripcion", 13, 2024,
-						5, fechaCelebracion, inicioInscripcion, finInscripcion);
+						5, fechaCelebracion, inicioInscripcion2, finInscripcion);
 
 		// Esta restricción debería ser comprobada por Spring Validation
 		assertThatThrownBy(() -> servicioDirectivos.aniadirActividad(actividadInvalida)).isInstanceOf(ConstraintViolationException.class);
@@ -82,34 +88,27 @@ class TestServicios {
 
 		// Violamos la restricción de que la fecha de inicio de inscripción debe ser anterior a la de fin de inscripción.
 		// Al no ser comprobado por Bean Validation, el método debe lanzar una excepción personalizada.
-		inicioInscripcion = LocalDate.of(2025, 10, 20);
+		inicioInscripcion2 = LocalDate.of(2025, 10, 20);
 		finInscripcion = LocalDate.of(2024, 12, 20);
 		Actividad actividadInvalida2 = new Actividad("actividad1", "descripcion", 13, 2024,
-				5, fechaCelebracion, inicioInscripcion, finInscripcion);
+				5, fechaCelebracion, inicioInscripcion2, finInscripcion);
 		assertThatThrownBy(() -> servicioDirectivos.aniadirActividad(actividadInvalida2)).isInstanceOf(ActividadInvalida.class);
 	}
 
 	@Test
 	@DirtiesContext
 	void testAniadirSolicitudInvalida() {
-		LocalDate inicioInscripcion = LocalDate.of(2020, 10, 20);
-		LocalDate finInscripcion = LocalDate.of(2024, 10, 29);
-		LocalDate fechaCelebracion = LocalDate.of(2025, 1, 10);
-
+		// Violamos la restricción de que la fecha de inicio de inscripción debe ser actual o futura.
+		LocalDate inicioInscripcion2 = LocalDate.of(2020, 10, 20);
 		// Usuario invalido
 		Usuario usuarioInvalido = new Usuario("pepe", "perez", "eMaIlINVALIDO", "6659", "clave", false, true);
-		// Actividad valida
-		Actividad actividad = new Actividad("titulo", "descripcion", 10, 2021, 10, null, null, null);
 
 		// Esta restricción debería ser comprobada por Spring Validation
 		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuarioInvalido,actividad,0)).isInstanceOf(ConstraintViolationException.class);
 
-		// Usuario valido
-		Usuario usuario = servicioSocios.login("usuario1@email.com", "usuario1");
-		// Actividad invalida por Spring validation
 		Actividad actividadInvalidaValidacion =
 				new Actividad("actividad1", "descripcion", 13, 2024,
-						5, fechaCelebracion, inicioInscripcion, finInscripcion);
+						5, fechaCelebracion, inicioInscripcion2, finInscripcion);
 
 		// Esta restricción debería ser comprobada por Spring Validation
 		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuario,actividadInvalidaValidacion,0)).isInstanceOf(ConstraintViolationException.class);
@@ -125,5 +124,27 @@ class TestServicios {
 		// Comprueba un usuario valido, actividad valida pero número de acompañantes invalidos
 		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuario,actividad,-1)).isInstanceOf(ConstraintViolationException.class);
 	}
+
+	@Test
+	@DirtiesContext
+	void testVisualizarActividades() {
+		assertThatThrownBy(() -> servicioSocios.visualizarActividades(usuarioInvalido)).isInstanceOf(ConstraintViolationException.class);
+		assertThatThrownBy(() -> servicioSocios.visualizarActividades(null)).isInstanceOf(ConstraintViolationException.class);
+
+		servicioSocios.realizarSolicitud(usuario,actividad,0);
+		assertEquals(1, servicioSocios.visualizarActividades(usuario).size());
+	}
+
+	@Test
+	@DirtiesContext
+	void testModificarAcompaniantesSolicitud() {
+		Solicitud solicitud = usuario.getSolicitudes().get(0);
+		assertThatThrownBy(() -> servicioSocios.modificarAcompaniantesSolicitud(null,0)).isInstanceOf(ConstraintViolationException.class);
+		servicioSocios.modificarAcompaniantesSolicitud(solicitud,-5);
+		assertEquals(0,solicitud.getNAcompaniantes());
+		servicioSocios.modificarAcompaniantesSolicitud(solicitud,3);
+		assertEquals(3,solicitud.getNAcompaniantes());
+	}
+
 
 }
