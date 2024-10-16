@@ -5,10 +5,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Component
@@ -59,6 +56,10 @@ public class Actividad {
         Solicitud newSolicitud = new Solicitud(nAcompaniantes, solicitante, this);
         solicitudes.put(newSolicitud.getId(),newSolicitud);
         return newSolicitud;
+    }
+
+    public void eliminarSolicitud(long idSolicitud) {
+        solicitudes.remove(idSolicitud);
     }
 
     /**
@@ -149,5 +150,19 @@ public class Actividad {
                         solicitud.getSolicitante().equals(usuario)
                 )
                 .collect(Collectors.toList());
+    }
+
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Actividad actividad = (Actividad) o;
+        return id == actividad.id;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
     }
 }

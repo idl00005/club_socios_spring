@@ -61,7 +61,32 @@ public class ServicioSocios {
 
         // Asociamos la solicitud en la simulación de base de datos
         socios.get(usuario.getEmail()).addSolicitud(solicitud);
+
+        // Si el socio tiene la cuota pagada, la solicitud es automáticamente aceptada para él mismo (acompañantes esperan)
+        // Se añade la actividad en su lista de actividades inscritas y se decrementa las plazas disponibles
+        if (usuario.isCuotaPagada()) {
+            socios.get(usuario.getEmail()).addActividadInscrita(actividad);
+        }
         servicioDirectivos.aniadirSolicitudEnActividad(actividad.getId(), solicitud);
+    }
+
+
+    /**
+     * @brief Elimina la solicitud de inscripción de un usuario.
+     * Si estaba inscrito, se elimina la inscripción
+     * @param solicitud La solicitud no nula y con el usuario asociado.
+     * @post Elimina la inscripción del usuario en caso de estar inscrito
+     */
+    public void eliminarSolicitud(@Valid @NotNull Solicitud solicitud) {
+        // Se actualiza el socio desinscribiéndolo (si estaba inscrito)
+        if (socios.get(solicitud.getSolicitante().getEmail())
+                .eliminarActividadInscrita(solicitud.getActividad())) {
+            //En caso de estar inscrito, se aumenta el número de plazas disponibles en 1
+            solicitud.getActividad().setPlazasDisponibles(solicitud.getActividad().getPlazasDisponibles() + 1);
+        }
+
+        // Se actualiza la actividad quitando esa solicitud
+        servicioDirectivos.eliminarSolicitudEnActividad(solicitud);
     }
 
     /**

@@ -28,7 +28,7 @@ public class Usuario {
 
     private boolean cuotaPagada;
     List<Solicitud> solicitudes;
-    List<Actividad> ActividadesInscritas;
+    List<Actividad> actividadesInscritas;
 
     public Usuario(String nombre, String apellidos, String email, String telefono, String password, boolean rol,
             boolean cuotaPagada) {
@@ -79,11 +79,15 @@ public class Usuario {
     }
 
     public List<Actividad>getActividadesInscritas(){
-        return ActividadesInscritas;
+        return actividadesInscritas;
     }
 
     public void addActividadInscrita(Actividad act){
-        ActividadesInscritas.add(act);
+        actividadesInscritas.add(act);
+    }
+
+    public boolean eliminarActividadInscrita(Actividad act) {
+        return actividadesInscritas.remove(act);
     }
 
     @Override
