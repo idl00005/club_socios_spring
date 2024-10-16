@@ -3,6 +3,7 @@ import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
+import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,13 +19,26 @@ import java.util.Map;
 public class ServicioDirectivos {
     Map<Long ,Actividad> actividades = new HashMap<>();
     Map<String,Usuario> directivo = new HashMap<>();
-    @Autowired
-    ServicioSocios servicioSocios;
+    private final Map<String, Usuario> socios = new HashMap<>();
 
+    /**
+     *
+     * @param usr
+     * @brief Creación de nuevos usuarios
+     */
     public void crearNuevoSocio(@Valid @NotNull Usuario usr){
-            servicioSocios.nuevoSocio(usr);
+            if(!socios.containsKey(usr.getEmail())){
+                socios.put(usr.getEmail(), usr);
+            }else{
+                throw new UsuarioYaRegistrado();
+            }
     }
 
+    /**
+     *
+     * @param actividad
+     * @brief Añadir nuevas actividades
+     */
     public void aniadirActividad(@Valid Actividad actividad){
         if (!actividad.esValida()) {
             throw new ActividadInvalida();
@@ -32,30 +46,24 @@ public class ServicioDirectivos {
         actividades.put(actividad.getId(), actividad);
     }
 
-    public void aniadirSolicitudEnActividad(long idActividad, @Valid Solicitud solicitud) {
+
+    public void aniadirSolicitudEnActividad(long idActividad, Solicitud solicitud) {
         if (actividades.containsKey(idActividad)) {
-            Actividad actividad = actividades.get(idActividad);
-            actividad.aniadirSolicitud(solicitud);
+            actividades.get(idActividad).crearSolicitud(solicitud.getNAcompaniantes(), solicitud.getSolicitante());
         }
     }
 
-    public void eliminarSolicitudEnActividad(@NotNull Solicitud solicitud) {
-        // Se elimina la solicitud de la actividad
-        long idSolicitud = solicitud.getId();
-        if (actividades.containsKey(idSolicitud)) {
-            Actividad actividad = actividades.get(idSolicitud);
-            // Liberamos las plazas que estaban ocupadas por esa solicitud
-            actividad.setPlazasDisponibles(actividad.getPlazasDisponibles() + solicitud.getPlazasConcedidas());
-
-            // Finalmente, eliminamos la solicitud
-            actividad.eliminarSolicitud(solicitud.getId());
-        }
-    }
-
+    /**
+     *
+     * @param email
+     * @param clave
+     * @brief Método para que el usuario pueda loguearse
+     * @return
+     */
 
     public boolean login(String email, String clave) {
-        if (servicioSocios.buscarSocio(email) != null) {
-            if (servicioSocios.buscarSocio(email).getPassword() == clave) {
+        if (socios.get(email) != null) {
+            if (socios.get(email).getPassword() == clave) {
                 return true;
             } else {
                 return false;
@@ -64,6 +72,11 @@ public class ServicioDirectivos {
         return false;
     }
 
+    /**
+     * @brief Método que permite revisar las solicitudes y aprobar a aquellos socios que cumplan las condiciones
+     * @param usuario
+     * @param actividad
+     */
     public void revisarSolicitudes(Usuario usuario, Actividad actividad){
         List<Solicitud>solicitudes = usuario.getSolicitudes();
         for(int i=0; i<solicitudes.size(); i++){
@@ -71,6 +84,7 @@ public class ServicioDirectivos {
             if(usuario.isCuotaPagada()){
                 Actividad act = solicitud.getActividad();
                 if(actividades.get(act.getId())!=null && actividades.get(act.getId()).getPlazasDisponibles()>0){
+                    usuario.addActividadInscrita(actividad);
                 }
             }
         }
