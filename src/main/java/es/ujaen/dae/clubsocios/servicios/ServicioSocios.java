@@ -4,6 +4,7 @@ import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
+import es.ujaen.dae.clubsocios.excepciones.EliminacionRechazada;
 import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -12,9 +13,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @Validated
@@ -57,11 +58,38 @@ public class ServicioSocios {
         if (!actividad.esValida()) {
             throw new ActividadInvalida();
         }
-        Solicitud solicitud = actividad.crearSolicitud(nAcompaniantes, usuario);
+        Solicitud solicitud = actividad.aniadirSolicitud(nAcompaniantes, usuario);
 
-        // Asociamos la solicitud en la simulación de base de datos
+        // Si el usuario solicitante tiene la cuota pagada y quedan plazas libres en la actividad, se le asigna
+        // automáticamente su plaza
+        if (usuario.isCuotaPagada() && actividad.getPlazasDisponibles() > 0) {
+            solicitud.setPlazasConcedidas(1);
+        }
+
+        // Asociamos la solicitud en la simulación de base de datos (mapa de socios)
         socios.get(usuario.getEmail()).addSolicitud(solicitud);
+
+        // En ServicioDirectivos se actualiza la actividad con su nueva solicitud
         servicioDirectivos.aniadirSolicitudEnActividad(actividad.getId(), solicitud);
+    }
+
+
+    /**
+     * @brief Elimina la solicitud de inscripción de un usuario si está en plazo.
+     * Si estaba inscrito, se elimina la inscripción
+     * @param solicitud La solicitud no nula y con el usuario asociado.
+     * @post Elimina la inscripción del usuario en caso de estar inscrito
+     */
+    public void eliminarSolicitud(@Valid @NotNull Solicitud solicitud) {
+
+        // No se podrá eliminar una solicitud de una actividad ya celebrada
+        if (solicitud.getActividad().getFechaCelebracion().isBefore(LocalDate.now())) {
+            throw new EliminacionRechazada();
+        }
+
+        // Se actualiza la actividad quitando esa solicitud en ServicioDirectivos.
+        // ServicioDirectivos es el que liberará las plazas que eran ocupadas por la solicitud.
+        servicioDirectivos.eliminarSolicitudEnActividad(solicitud);
     }
 
     /**

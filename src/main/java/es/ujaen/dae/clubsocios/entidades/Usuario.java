@@ -28,7 +28,6 @@ public class Usuario {
 
     private boolean cuotaPagada;
     List<Solicitud> solicitudes;
-    List<Actividad> ActividadesInscritas;
 
     public Usuario(String nombre, String apellidos, String email, String telefono, String password, boolean rol,
             boolean cuotaPagada) {
@@ -78,13 +77,7 @@ public class Usuario {
         return solicitudes;
     }
 
-    public List<Actividad>getActividadesInscritas(){
-        return ActividadesInscritas;
-    }
 
-    public void addActividadInscrita(Actividad act){
-        ActividadesInscritas.add(act);
-    }
 
     @Override
     public boolean equals(Object o) {

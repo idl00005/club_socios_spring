@@ -32,9 +32,25 @@ public class ServicioDirectivos {
         actividades.put(actividad.getId(), actividad);
     }
 
-    public void aniadirSolicitudEnActividad(long idActividad, Solicitud solicitud) {
+    public void aniadirSolicitudEnActividad(long idActividad, @Valid Solicitud solicitud) {
         if (actividades.containsKey(idActividad)) {
-            actividades.get(idActividad).crearSolicitud(solicitud.getNAcompaniantes(), solicitud.getSolicitante());
+            Actividad actividad = actividades.get(idActividad);
+
+            actividad.aniadirSolicitud(solicitud);
+            actividades.get(idActividad).aniadirSolicitud(solicitud.getNAcompaniantes(), solicitud.getSolicitante());
+        }
+    }
+
+    public void eliminarSolicitudEnActividad(@NotNull Solicitud solicitud) {
+        // Se elimina la solicitud de la actividad
+        long idSolicitud = solicitud.getId();
+        if (actividades.containsKey(idSolicitud)) {
+            Actividad actividad = actividades.get(idSolicitud);
+            // Liberamos las plazas que estaban ocupadas por esa solicitud
+            actividad.setPlazasDisponibles(actividad.getPlazasDisponibles() + solicitud.getPlazasConcedidas());
+
+            // Finalmente, eliminamos la solicitud
+            actividad.eliminarSolicitud(solicitud.getId());
         }
     }
 
@@ -56,7 +72,6 @@ public class ServicioDirectivos {
             if(usuario.isCuotaPagada()){
                 Actividad act = solicitud.getActividad();
                 if(actividades.get(act.getId())!=null && actividades.get(act.getId()).getPlazasDisponibles()>0){
-                    usuario.addActividadInscrita(actividad);
                 }
             }
         }

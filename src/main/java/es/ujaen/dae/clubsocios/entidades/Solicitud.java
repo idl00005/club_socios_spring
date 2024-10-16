@@ -19,6 +19,11 @@ public class Solicitud {
     // Número de acompañantes
     @PositiveOrZero
     private int nAcompaniantes;
+
+    //Número de plazas que la dirección concede en caso de ser aprobada
+    @PositiveOrZero
+    private int plazasConcedidas;
+
     // Usuario que realiza la solicitud
     @NotNull
     @Valid
@@ -34,6 +39,7 @@ public class Solicitud {
         this.id = generarId();
         this.nAcompaniantes = nAcompaniantes;
         this.solicitante = solicitante;
+        this.plazasConcedidas = 0;
     }
 
     /**
@@ -70,5 +76,13 @@ public class Solicitud {
 
     public Actividad getActividad() {
         return actividad;
+    }
+
+    public int getPlazasConcedidas() {
+        return plazasConcedidas;
+    }
+
+    public void setPlazasConcedidas(int plazasConcedidas) {
+        this.plazasConcedidas = plazasConcedidas;
     }
 }

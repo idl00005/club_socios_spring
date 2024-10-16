@@ -13,7 +13,7 @@ public class TestSolicitud {
     public void setUp() {
         Usuario solicitante = new Usuario("nombre", "apellidos", "email", "telefono", "password", true, true);
         Actividad actividad = new Actividad("titulo", "descripcion", 10, 2021, 10, null, null, null);
-        actividad.crearSolicitud(2, solicitante);
+        actividad.aniadirSolicitud(2, solicitante);
         solicitud = actividad.getSolicitudes().get(0);
     }
     @Test
