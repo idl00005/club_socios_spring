@@ -1,0 +1,4 @@
+spring.dataSource.url: jdbc:mariadb://localhost:3306/clubSocios
+spring.dataSource.username: club
+spring.dataSource.password: 1234
+

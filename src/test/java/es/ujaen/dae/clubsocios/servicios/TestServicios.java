@@ -10,10 +10,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 
 import java.time.LocalDate;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -22,7 +24,8 @@ class TestServicios {
 
 	@Autowired
 	ServicioDirectivos servicioDirectivos;
-
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
 	@Autowired
 	ServicioSocios servicioSocios;
 	LocalDate inicioInscripcion = LocalDate.of(2024, 10, 20);
@@ -43,6 +46,12 @@ class TestServicios {
 
 		usuario.addSolicitud(new Solicitud(3, usuario, actividad));
 
+	}
+	@Test
+	public void testConnection() {
+		// Comprueba si se establece correctamente la conexión con la base de datos
+		Integer result = jdbcTemplate.queryForObject("SELECT 1", Integer.class);
+		assertThat(result).isEqualTo(1);
 	}
 
 	@Test
