@@ -1,27 +1,29 @@
 package es.ujaen.dae.clubsocios.entidades;
 
+import jakarta.persistence.*;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
-import org.springframework.stereotype.Component;
-import org.springframework.validation.annotation.Validated;
-
 import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
-@Component
-@Validated
+@Entity
 public class Actividad {
 
-    private static long idCounter = 0;
-    @PositiveOrZero
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
     @NotEmpty
     private String titulo;
 
     private String descripcion;
+
     @PositiveOrZero
     private int precio;
+
     @Positive
     private int temporada;
 
@@ -36,11 +38,12 @@ public class Actividad {
 
     @Future
     private LocalDate fechaFinInscripcion;
-    private Map<Long,Solicitud> solicitudes;
+
+    @OneToMany
+    private List<Solicitud> solicitudes = new ArrayList<>();
 
     public Actividad(String titulo, String descripcion, int precio, int temporada, int plazasDisponibles,
-            LocalDate fechaCelebracion, LocalDate fechaIniInscripcion, LocalDate fechaFinInscripcion) {
-        this.id = ++idCounter;
+                     LocalDate fechaCelebracion, LocalDate fechaIniInscripcion, LocalDate fechaFinInscripcion) {
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.precio = precio;
@@ -49,34 +52,26 @@ public class Actividad {
         this.fechaCelebracion = fechaCelebracion;
         this.fechaIniInscripcion = fechaIniInscripcion;
         this.fechaFinInscripcion = fechaFinInscripcion;
-        this.solicitudes = new HashMap<>();
+    }
+
+    public Actividad() {
+        // Constructor vacío requerido por JPA
     }
 
     public Solicitud crearSolicitud(int nAcompaniantes, Usuario solicitante){
         Solicitud newSolicitud = new Solicitud(nAcompaniantes, solicitante, this);
-        solicitudes.put(newSolicitud.getId(),newSolicitud);
+        solicitudes.add(newSolicitud);
         return newSolicitud;
     }
 
-    public void aniadirSolicitud(int numAcompaniantes, Usuario solicitante){
-        Solicitud solicitud = new Solicitud(numAcompaniantes, solicitante, this);
-        solicitudes.put(solicitud.getId(), solicitud);
-    }
-
     public void aniadirSolicitud(Solicitud solicitud){
-        solicitudes.put(solicitud.getId(), solicitud);
+        solicitudes.add(solicitud);
     }
 
-    public void eliminarSolicitud(long idSolicitud) {
-        solicitudes.remove(idSolicitud);
+    public void eliminarSolicitud(Solicitud solicitud) {
+        solicitudes.remove(solicitud);
     }
 
-    /**
-     * Comprobamos manualmente lo que Spring no puede validar mediante anotaciones.
-     * Una reserva termina de ser válida si la fecha de inicio de inscripción es anterior a la de fin,
-     * y también si la fecha de celebración es después del fin del plazo de inscripción.
-     * @return true si la actividad es válida, false si no lo es
-     */
     public boolean esValida() {
         return fechaIniInscripcion.isBefore(fechaFinInscripcion) && fechaCelebracion.isAfter(fechaFinInscripcion);
     }
@@ -149,18 +144,15 @@ public class Actividad {
         this.fechaFinInscripcion = fechaFinInscripcion;
     }
 
-    public ArrayList<Solicitud> getSolicitudes() {
-        return solicitudes.values().stream().collect(ArrayList::new, ArrayList::add, ArrayList::addAll);
+    public List<Solicitud> getSolicitudes() {
+        return new ArrayList<>(solicitudes);
     }
 
     public List<Solicitud> getSolicitudesPorUsuario(Usuario usuario) {
-        return solicitudes.values().stream()
-                .filter(solicitud->
-                        solicitud.getSolicitante().equals(usuario)
-                )
+        return solicitudes.stream()
+                .filter(solicitud -> solicitud.getSolicitante().equals(usuario))
                 .collect(Collectors.toList());
     }
-
 
     @Override
     public boolean equals(Object o) {

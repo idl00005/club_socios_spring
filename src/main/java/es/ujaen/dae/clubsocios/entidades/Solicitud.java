@@ -1,9 +1,14 @@
 package es.ujaen.dae.clubsocios.entidades;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.OneToOne;
 import jakarta.validation.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.persistence.Id;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
 
@@ -14,12 +19,13 @@ import java.time.LocalDateTime;
  *
  * @author Ignacio Delgado Lobelle
  */
-@Component
-@Validated
+@Entity
 public class Solicitud {
     // ID de la solicitud
     private static long idCounter = 0;
-    private final long id;
+    @Id
+    @GeneratedValue(strategy= GenerationType.IDENTITY)
+    private long id;
     // Número de acompañantes
     @PositiveOrZero
     private int nAcompaniantes;
@@ -33,16 +39,19 @@ public class Solicitud {
     // Usuario que realiza la solicitud
     @NotNull
     @Valid
-    private final Usuario solicitante;
+    @OneToOne
+    private Usuario solicitante;
     // Actividad a la que se solicita asistir
     @NotNull
     @Valid
-    private final Actividad actividad;
+    @OneToOne
+    private Actividad actividad;
+    public Solicitud() {
+        // Constructor vacío requerido por JPA
+    }
 
-    @Autowired
     public Solicitud(int nAcompaniantes, @Valid Usuario solicitante, @Valid Actividad actividad){
         this.actividad = actividad;
-        this.id = generarId();
         this.nAcompaniantes = nAcompaniantes;
         this.solicitante = solicitante;
         this.plazasConcedidas = 0;

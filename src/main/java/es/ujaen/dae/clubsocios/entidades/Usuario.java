@@ -5,9 +5,14 @@ import java.util.List;
 import java.util.Objects;
 
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.*;
 
 
+@Entity
 public class Usuario {
     //Nombre del usuario
     @NotBlank
@@ -19,6 +24,7 @@ public class Usuario {
 
     //Email del usuario
     @Email
+    @Id
     private String email;
 
     //Teléfono del usuario
@@ -36,9 +42,11 @@ public class Usuario {
     private boolean cuotaPagada;
 
     //Lista de las solicitudes del usuario
+    @OneToMany
     List<Solicitud> solicitudes;
 
     //Lista de actividades inscritas del usuario
+    @ManyToMany
     List<Actividad> ActividadesInscritas;
 
 
@@ -63,6 +71,10 @@ public class Usuario {
         this.rol = rol;
         this.cuotaPagada = cuotaPagada;
         solicitudes = new ArrayList<>();
+    }
+
+    public Usuario() {
+        // Constructor vacío requerido por JPA
     }
 
     public String getEmail() {
