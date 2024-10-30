@@ -9,9 +9,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 		"es.ujaen.dae.clubsocios.repositorios"})
 //@EntityScan(basePackages = "es.ujaen.dae.clubsocios.entidades")
 @EnableScheduling
-public class clubSocios {
+public class ClubSocios {
 	public static void main(String[] args) {
-		SpringApplication.run(clubSocios.class, args);
+		SpringApplication.run(ClubSocios.class, args);
 	}
 
 }

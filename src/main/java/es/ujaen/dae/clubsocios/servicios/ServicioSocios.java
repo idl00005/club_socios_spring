@@ -4,7 +4,6 @@ import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
-import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -13,18 +12,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 @Validated
 @Service
 public class ServicioSocios {
-    /**
-     * @brief Mapa que almacena los socios registrados.
-     *
-     * Este mapa contiene los objetos de tipo Usuario, indexados por su correo electrónico.
-     */
 
     @Autowired
     ServicioDirectivos servicioDirectivos;

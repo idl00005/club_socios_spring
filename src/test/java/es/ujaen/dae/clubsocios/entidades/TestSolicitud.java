@@ -1,12 +1,13 @@
 package es.ujaen.dae.clubsocios.entidades;
 
+import es.ujaen.dae.clubsocios.app.ClubSocios;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(classes = es.ujaen.dae.clubsocios.app.clubSocios.class)
+@SpringBootTest(classes = ClubSocios.class)
 public class TestSolicitud {
     private Solicitud solicitud;
     @BeforeEach

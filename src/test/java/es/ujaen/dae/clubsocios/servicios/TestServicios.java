@@ -1,5 +1,6 @@
 package es.ujaen.dae.clubsocios.servicios;
 
+import es.ujaen.dae.clubsocios.app.ClubSocios;
 import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
@@ -19,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(classes = es.ujaen.dae.clubsocios.app.clubSocios.class)
+@SpringBootTest(classes = ClubSocios.class)
 class TestServicios {
 
 	@Autowired

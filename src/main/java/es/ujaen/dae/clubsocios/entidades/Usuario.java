@@ -51,7 +51,6 @@ public class Usuario {
 
 
     /**
-     *
      * @param nombre
      * @param apellidos
      * @param email
