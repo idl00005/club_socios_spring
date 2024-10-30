@@ -30,13 +30,10 @@ public class Actividad {
     @PositiveOrZero
     private int plazasDisponibles;
 
-    @Future
     private LocalDate fechaCelebracion;
 
-    @FutureOrPresent
     private LocalDate fechaIniInscripcion;
 
-    @Future
     private LocalDate fechaFinInscripcion;
 
     @OneToMany

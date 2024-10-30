@@ -45,10 +45,6 @@ public class Usuario {
     @OneToMany
     List<Solicitud> solicitudes;
 
-    //Lista de actividades inscritas del usuario
-    @ManyToMany
-    List<Actividad> ActividadesInscritas;
-
 
     /**
      * @param nombre
@@ -108,19 +104,6 @@ public class Usuario {
         return solicitudes;
     }
 
-    public List<Actividad>getActividadesInscritas(){
-        return ActividadesInscritas;
-    }
-
-    /**
-     *
-     * @param act
-     * @brief Añade la actividad a la lista de actividadesInscritas
-     */
-
-    public void addActividadInscrita(Actividad act){
-        ActividadesInscritas.add(act);
-    }
 
     /**
      *
