@@ -104,6 +104,10 @@ public class Usuario {
         return solicitudes;
     }
 
+    public void eliminarSolicitud(Solicitud solicitud){
+        solicitudes.remove(solicitud);
+    }
+
 
     /**
      *

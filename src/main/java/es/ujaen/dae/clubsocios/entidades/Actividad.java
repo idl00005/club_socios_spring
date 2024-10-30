@@ -1,5 +1,6 @@
 package es.ujaen.dae.clubsocios.entidades;
 
+import es.ujaen.dae.clubsocios.excepciones.SolicitudExistente;
 import jakarta.persistence.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -55,18 +56,41 @@ public class Actividad {
         // Constructor vacío requerido por JPA
     }
 
+    /**
+     * Crea una nueva solicitud para una actividad si el usuario solicitante no tiene ya una solicitud activa.
+     * Si el usuario ya tiene una solicitud para esta actividad, lanza una excepción.
+     *
+     * @param nAcompaniantes Número de acompañantes que se unirán a la solicitud.
+     * @param solicitante Usuario que realiza la solicitud.
+     * @return La nueva solicitud creada.
+     * @throws SolicitudExistente si el usuario ya tiene una solicitud para esta actividad.
+     */
     public Solicitud crearSolicitud(int nAcompaniantes, Usuario solicitante){
-        Solicitud newSolicitud = new Solicitud(nAcompaniantes, solicitante, this);
-        solicitudes.add(newSolicitud);
-        return newSolicitud;
+        if(solicitante.solicitudes.stream().anyMatch(solicitud -> solicitud.getActividad().equals(this))){
+            throw new SolicitudExistente();
+        } else {
+            Solicitud newSolicitud = new Solicitud(nAcompaniantes, solicitante, this);
+            solicitudes.add(newSolicitud);
+            return newSolicitud;
+        }
     }
 
-    public void aniadirSolicitud(Solicitud solicitud){
-        solicitudes.add(solicitud);
-    }
-
-    public void eliminarSolicitud(Solicitud solicitud) {
-        solicitudes.remove(solicitud);
+    /**
+     * Elimina una solicitud existente del usuario solicitante para esta actividad.
+     * Busca la solicitud en la lista de solicitudes del usuario y, si la encuentra, la elimina de ambas listas.
+     *
+     * @param solicitante Usuario que solicita la eliminación de su solicitud para esta actividad.
+     */
+    public void eliminarSolicitud(Usuario solicitante) {
+        Solicitud solicitud;
+        for( int i = 0; i < solicitante.getSolicitudes().size(); i++){
+            if(solicitante.getSolicitudes().get(i).getActividad().equals(this)){
+                solicitud = solicitante.getSolicitudes().get(i);
+                solicitudes.remove(solicitud);
+                solicitante.eliminarSolicitud(solicitud);
+                break;
+            }
+        }
     }
 
     public boolean esValida() {
