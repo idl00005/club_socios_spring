@@ -83,7 +83,7 @@ public class ServicioDirectivos {
      * @param solicitud Solicitud a la que se le van a conceder un número de plazas.
      * @param cuantasPlazas Número de plazas que se van a conceder a la solicitud
      */
-    public void aprobarSolicitud(@NotNull Solicitud solicitud, int cuantasPlazas) {
+    public void aprobarSolicitud(@Valid @NotNull Solicitud solicitud, int cuantasPlazas) {
         Actividad act = actividades.get(solicitud.getActividad().getId());
         act.aprobarSolicitud(solicitud, cuantasPlazas);
     }
@@ -97,62 +97,7 @@ public class ServicioDirectivos {
      */
     public void revisarSolicitudes(@Valid @NotNull Actividad actividad){
         Actividad actividadOriginal = actividades.get(actividad.getId());
-        // Referencia en memoria de la lista de solicitudes asociada a la actividad recuperada de la lista
-        List<Solicitud> solicitudesOriginal = actividadOriginal.getSolicitudes();
-
-        Solicitud solicitud;
-        // Primero se asigna a miembros corrientes al pago que se quedaron fuera por no haber plazas en ese momento.
-        // Inicialmente, se asigna la única plaza del miembro principal (setPlazasConcedidas(1))
-        // Se usa for clásico para que no pueda entrar si se verifica la segunda condición de parada
-        for (int i = 0; i < solicitudesOriginal.size() && actividadOriginal.getPlazasDisponibles() > 0; i++) {
-            solicitud = solicitudesOriginal.get(i);
-            if (solicitud.getPlazasConcedidas() == 0 && solicitud.getSolicitante().isCuotaPagada()) {
-                solicitud.setPlazasConcedidas(1);
-                actividadOriginal.setPlazasDisponibles(actividad.getPlazasDisponibles() - 1);
-            }
-        }
-
-        // Después se asigna a miembros que se quedaron fuera por no tener la cuota pagada.
-        // Inicialmente, se asigna la única plaza del miembro principal (setPlazasConcedidas(1))
-        // Se usa for clásico para que no pueda entrar si se verifica la segunda condición de parada
-        for (int i = 0; i < solicitudesOriginal.size() && actividadOriginal.getPlazasDisponibles() > 0; i++) {
-            solicitud = solicitudesOriginal.get(i);
-            if (solicitud.getPlazasConcedidas() == 0) {
-                solicitud.setPlazasConcedidas(1);
-                actividadOriginal.setPlazasDisponibles(actividad.getPlazasDisponibles() - 1);
-            }
-        }
-
-        // Si quedan plazas restantes, se asignará en varias rondas una plaza por solicitud, hasta agotar las plazas
-        // disponibles.
-        boolean quedanSolicitudes = true;
-
-        // Estas solicitudes restantes se asignarán por fecha, por lo que la lista se ordenará por fecha de solicitud
-        solicitudesOriginal.sort(new Comparator<Solicitud>() {
-            @Override
-            public int compare(Solicitud o1, Solicitud o2) {
-                return o1.getFechaSolicitud().compareTo(o2.getFechaSolicitud());
-            }
-        });
-
-        // Bucle while con una variable centinela que indica que sigue habiendo plazas solicitadas sin asignar
-        while (quedanSolicitudes) {
-            quedanSolicitudes = false;
-
-            for (int i = 0; i < solicitudesOriginal.size() && actividadOriginal.getPlazasDisponibles() > 0; i++) {
-                solicitud = solicitudesOriginal.get(i);
-                if (solicitud.getPlazasConcedidas() < solicitud.getNAcompaniantes()) {
-                    solicitud.setPlazasConcedidas(solicitud.getPlazasConcedidas() + 1);
-                    actividadOriginal.setPlazasDisponibles(actividad.getPlazasDisponibles() - 1);
-
-                    // Vuelvo a comprobar si siguen quedando interesados en participar, para que siga haciendo tandas
-                    // de comprobación
-                    if (solicitud.getPlazasConcedidas() < solicitud.getNAcompaniantes()) {
-                        quedanSolicitudes = true;
-                    }
-                }
-            }
-        }
+        actividadOriginal.revisarSolicitudes();
     }
 
     // Se ejecuta todos los días a las 00:01
@@ -166,7 +111,7 @@ public class ServicioDirectivos {
         // Por cada actividad cuyo plazo de inscripción acabe de terminar, se revisan sus solicitudes
         // con el criterio dado
         for (Actividad actividad : acts) {
-            revisarSolicitudes(actividad);
+            actividad.revisarSolicitudes();
         }
     }
 

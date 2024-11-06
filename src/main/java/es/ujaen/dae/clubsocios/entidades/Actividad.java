@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -111,6 +112,58 @@ public class Actividad {
 
         // Se actualizan las plazas disponibles de la actividad
         plazasDisponibles -= cuantasPlazas;
+    }
+
+    public void revisarSolicitudes(){
+
+        Solicitud solicitud;
+        // Primero se asigna a miembros corrientes al pago que se quedaron fuera por no haber plazas en ese momento.
+        // Inicialmente, se asigna la única plaza del miembro principal (setPlazasConcedidas(1))
+        // Se usa for clásico para que no pueda entrar si se verifica la segunda condición de parada
+        for (int i = 0; i < solicitudes.size() && plazasDisponibles > 0; i++) {
+            solicitud = solicitudes.get(i);
+            if (solicitud.getPlazasConcedidas() == 0 && solicitud.getSolicitante().isCuotaPagada()) {
+                solicitud.setPlazasConcedidas(1);
+                plazasDisponibles--;
+            }
+        }
+
+        // Después se asigna a miembros que se quedaron fuera por no tener la cuota pagada.
+        // Inicialmente, se asigna la única plaza del miembro principal (setPlazasConcedidas(1))
+        // Se usa for clásico para que no pueda entrar si se verifica la segunda condición de parada
+        for (int i = 0; i < solicitudes.size() && plazasDisponibles > 0; i++) {
+            solicitud = solicitudes.get(i);
+            if (solicitud.getPlazasConcedidas() == 0) {
+                solicitud.setPlazasConcedidas(1);
+                plazasDisponibles--;
+            }
+        }
+
+        // Si quedan plazas restantes, se asignará en varias rondas una plaza por solicitud, hasta agotar las plazas
+        // disponibles.
+        boolean quedanSolicitudes = true;
+
+        // Estas solicitudes restantes se asignarán por fecha, por lo que la lista se ordenará por fecha de solicitud
+        solicitudes.sort(Comparator.comparing(Solicitud::getFechaSolicitud));
+
+        // Bucle while con una variable centinela que indica que sigue habiendo plazas solicitadas sin asignar
+        while (quedanSolicitudes && plazasDisponibles > 0) {
+            quedanSolicitudes = false;
+
+            for (int i = 0; i < solicitudes.size() && plazasDisponibles > 0; i++) {
+                solicitud = solicitudes.get(i);
+                if (solicitud.getPlazasConcedidas() < solicitud.getNAcompaniantes()) {
+                    solicitud.setPlazasConcedidas(solicitud.getPlazasConcedidas() + 1);
+                    plazasDisponibles--;
+
+                    // Vuelvo a comprobar si siguen quedando interesados en participar, para que siga haciendo tandas
+                    // de comprobación
+                    if (solicitud.getPlazasConcedidas() < solicitud.getNAcompaniantes()) {
+                        quedanSolicitudes = true;
+                    }
+                }
+            }
+        }
     }
 
     public boolean esValida() {
