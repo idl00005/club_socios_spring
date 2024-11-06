@@ -1,5 +1,6 @@
 package es.ujaen.dae.clubsocios.entidades;
 
+import es.ujaen.dae.clubsocios.excepciones.PlazasInsuficientes;
 import es.ujaen.dae.clubsocios.excepciones.SolicitudExistente;
 import jakarta.persistence.*;
 import jakarta.validation.Valid;
@@ -91,6 +92,21 @@ public class Actividad {
                 break;
             }
         }
+    }
+
+    public void aprobarSolicitud( Solicitud solicitud, int cuantasPlazas) {
+
+        // Si las plazas aprobadas son mayores a las plazas disponibles, se lanza excepción
+        if (plazasDisponibles < cuantasPlazas) {
+            throw new PlazasInsuficientes();
+        }
+
+        // Se aprueba la solicitud de la actividad (referencia)
+        Solicitud solicitudOriginal = solicitudes.get(solicitudes.indexOf(solicitud));
+        solicitudOriginal.setPlazasConcedidas(cuantasPlazas);
+
+        // Se actualizan las plazas disponibles de la actividad
+        plazasDisponibles -= cuantasPlazas;
     }
 
     public boolean esValida() {

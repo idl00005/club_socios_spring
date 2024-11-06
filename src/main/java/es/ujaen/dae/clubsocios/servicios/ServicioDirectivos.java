@@ -85,18 +85,7 @@ public class ServicioDirectivos {
      */
     public void aprobarSolicitud(@NotNull Solicitud solicitud, int cuantasPlazas) {
         Actividad act = actividades.get(solicitud.getActividad().getId());
-
-        // Si las plazas aprobadas son mayores a las plazas disponibles, se lanza excepción
-        if (act.getPlazasDisponibles() < cuantasPlazas) {
-            throw new PlazasInsuficientes();
-        }
-
-        // Se aprueba la solicitud de la actividad (referencia)
-        Solicitud solicitudOriginal = act.getSolicitudes().get(act.getSolicitudes().indexOf(solicitud));
-        solicitudOriginal.setPlazasConcedidas(cuantasPlazas);
-
-        // Se actualizan las plazas disponibles de la actividad
-        act.setPlazasDisponibles(act.getPlazasDisponibles() - cuantasPlazas);
+        act.aprobarSolicitud(solicitud, cuantasPlazas);
     }
 
 
