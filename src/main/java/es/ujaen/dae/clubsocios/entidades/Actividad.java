@@ -40,7 +40,7 @@ public class Actividad {
 
     private LocalDate fechaFinInscripcion;
 
-    @OneToMany
+    @OneToMany(mappedBy = "actividad")
     private List<Solicitud> solicitudes;
 
     public Actividad(String titulo, String descripcion, int precio, int temporada, int plazasDisponibles,

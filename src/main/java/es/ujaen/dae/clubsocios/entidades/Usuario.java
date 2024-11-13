@@ -39,7 +39,7 @@ public class Usuario {
     private boolean cuotaPagada;
 
     //Lista de las solicitudes del usuario
-    @OneToMany(fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "solicitante", fetch = FetchType.LAZY)
     List<Solicitud> solicitudes;
 
 

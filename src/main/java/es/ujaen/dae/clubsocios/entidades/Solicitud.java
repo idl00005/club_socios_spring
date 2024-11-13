@@ -1,14 +1,10 @@
 package es.ujaen.dae.clubsocios.entidades;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.*;
 import jakarta.validation.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.beans.factory.annotation.Autowired;
-import jakarta.persistence.Id;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
 
@@ -22,7 +18,6 @@ import java.time.LocalDateTime;
 @Entity
 public class Solicitud {
     // ID de la solicitud
-    private static long idCounter = 0;
     @Id
     @GeneratedValue(strategy= GenerationType.IDENTITY)
     private long id;
@@ -39,12 +34,12 @@ public class Solicitud {
     // Usuario que realiza la solicitud
     @NotNull
     @Valid
-    @OneToOne
+    @ManyToOne
     private Usuario solicitante;
     // Actividad a la que se solicita asistir
     @NotNull
     @Valid
-    @OneToOne
+    @ManyToOne
     private Actividad actividad;
     public Solicitud() {
         // Constructor vacío requerido por JPA
@@ -58,13 +53,6 @@ public class Solicitud {
         this.fechaSolicitud = LocalDateTime.now();
     }
 
-    /**
-     * @brief Genera un nuevo identificador único.
-     * @return El nuevo identificador único generado como un valor de tipo long.
-     */
-    private static long generarId(){
-        return ++idCounter;
-    }
 
     /**
      * @brief Modifica el número de acompañantes.

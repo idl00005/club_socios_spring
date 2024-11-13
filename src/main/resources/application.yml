@@ -1,3 +1,4 @@
 spring.dataSource.url: jdbc:mysql://localhost:8889/club_de_socios
+spring.jpa.hibernate.ddl-auto: create
 spring.dataSource.username: club
 spring.dataSource.password: 1234
