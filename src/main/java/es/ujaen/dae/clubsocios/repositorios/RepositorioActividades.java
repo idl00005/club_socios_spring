@@ -1,0 +1,63 @@
+package es.ujaen.dae.clubsocios.repositorios;
+
+import es.ujaen.dae.clubsocios.entidades.Actividad;
+import es.ujaen.dae.clubsocios.entidades.Solicitud;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+@Transactional
+@Repository
+public class RepositorioActividades {
+    @PersistenceContext
+    EntityManager em;
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public Optional<Actividad> buscarActividadPorId(long id) {
+        return Optional.of(em.find(Actividad.class, id));
+    }
+
+    public void guardarActividad(Actividad actividad) {
+        em.persist(actividad);
+    }
+
+    public void eliminarActividad(Actividad actividad) {
+        em.remove(actividad);
+    }
+
+    public Actividad actualizar(Actividad actividad) {
+        return em.merge(actividad);
+    }
+
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<Long> obtenerIds() {
+        return em.createQuery("select a.id from Actividad a")
+                .getResultList();
+    }
+
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<Long> obtenerIdsDeActividadesConFinDeInscripcion(@Param("fechaFinInscripcion") LocalDate fechaFinInscripcion) {
+        return em.createQuery(
+                "select a.id from Actividad a where a.fechaFinInscripcion = :fechaFinInscripcion"
+        ).getResultList();
+    }
+
+
+    public void guardarSolicitud(Solicitud solicitud) {
+        em.persist(solicitud);
+    }
+
+    public void eliminarSolicitud(Solicitud solicitud) {
+        em.remove(solicitud);
+    }
+
+}

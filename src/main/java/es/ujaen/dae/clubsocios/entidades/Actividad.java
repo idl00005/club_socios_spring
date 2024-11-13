@@ -41,7 +41,7 @@ public class Actividad {
     private LocalDate fechaFinInscripcion;
 
     @OneToMany
-    private List<Solicitud> solicitudes = new ArrayList<>();
+    private List<Solicitud> solicitudes;
 
     public Actividad(String titulo, String descripcion, int precio, int temporada, int plazasDisponibles,
                      LocalDate fechaCelebracion, LocalDate fechaIniInscripcion, LocalDate fechaFinInscripcion) {

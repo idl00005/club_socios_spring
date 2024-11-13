@@ -5,6 +5,9 @@ import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
 import es.ujaen.dae.clubsocios.excepciones.PlazasInsuficientes;
 import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
+import es.ujaen.dae.clubsocios.repositorios.RepositorioActividades;
+import es.ujaen.dae.clubsocios.repositorios.RepositorioUsuarios;
+import org.springframework.transaction.annotation.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,18 +16,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDate;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Validated
 @Service
 public class ServicioDirectivos {
-    Map<Long ,Actividad> actividades = new HashMap<>();
-    Map<String,Usuario> directivo = new HashMap<>();
-    private final Map<String, Usuario> socios = new HashMap<>();
+
+    @Autowired
+    RepositorioActividades repositorioActividades;
+
+    @Autowired
+    RepositorioUsuarios repositorioUsuarios;
 
     /**
      *
@@ -32,11 +35,10 @@ public class ServicioDirectivos {
      * @brief Creación de nuevos usuarios
      */
     public void crearNuevoSocio(@Valid @NotNull Usuario usr){
-            if(!socios.containsKey(usr.getEmail())){
-                socios.put(usr.getEmail(), usr);
-            }else{
-                throw new UsuarioYaRegistrado();
-            }
+        if (repositorioUsuarios.buscar(usr.getEmail()).isPresent()) {
+            throw new UsuarioYaRegistrado();
+        }
+        repositorioUsuarios.guardarUsuario(usr);
     }
 
     /**
@@ -48,14 +50,14 @@ public class ServicioDirectivos {
         if (!actividad.esValida()) {
             throw new ActividadInvalida();
         }
-        actividades.put(actividad.getId(), actividad);
+        repositorioActividades.guardarActividad(actividad);
     }
 
 
-    public void aniadirSolicitudEnActividad(long idActividad, Solicitud solicitud) {
-        if (actividades.containsKey(idActividad)) {
-            actividades.get(idActividad).crearSolicitud(solicitud.getNAcompaniantes(), solicitud.getSolicitante());
-        }
+    @Transactional
+    public void aniadirSolicitudEnActividad(Actividad actividad, Solicitud solicitud) {
+        actividad = repositorioActividades.actualizar(actividad);
+        actividad.crearSolicitud(solicitud.getNAcompaniantes(), solicitud.getSolicitante());
     }
 
     /**
@@ -66,15 +68,8 @@ public class ServicioDirectivos {
      * @return
      */
 
-    public boolean login(String email, String clave) {
-        if (socios.get(email) != null) {
-            if (socios.get(email).getPassword() == clave) {
-                return true;
-            } else {
-                return false;
-            }
-        }
-        return false;
+    public Optional<Usuario> login(String email, String clave) {
+        return repositorioUsuarios.buscar(email).filter(usuario -> usuario.getPassword().equals(clave));
     }
 
     /**
@@ -83,9 +78,10 @@ public class ServicioDirectivos {
      * @param solicitud Solicitud a la que se le van a conceder un número de plazas.
      * @param cuantasPlazas Número de plazas que se van a conceder a la solicitud
      */
+    @Transactional
     public void aprobarSolicitud(@Valid @NotNull Solicitud solicitud, int cuantasPlazas) {
-        Actividad act = actividades.get(solicitud.getActividad().getId());
-        act.aprobarSolicitud(solicitud, cuantasPlazas);
+        Actividad actividad = repositorioActividades.actualizar(solicitud.getActividad());
+        actividad.aprobarSolicitud(solicitud, cuantasPlazas);
     }
 
 
@@ -95,29 +91,32 @@ public class ServicioDirectivos {
      * el que se llama automáticamente desde el método asignarPlazasAutomaticamente()
      * @param actividad Actividad de la que se deben revisar las solicitudes
      */
+    @Transactional
     public void revisarSolicitudes(@Valid @NotNull Actividad actividad){
-        Actividad actividadOriginal = actividades.get(actividad.getId());
-        actividadOriginal.revisarSolicitudes();
+        actividad = repositorioActividades.actualizar(actividad);
+        actividad.revisarSolicitudes();
     }
 
     // Se ejecuta todos los días a las 00:01
     @Scheduled(cron = "0 1 0 * * *")
     public void asignarPlazasAutomaticamente() {
         // Actividades con fecha de fin de plazo para el día anterior (son las 00:01)
-        List<Actividad> acts = actividades.values().stream()
-                .filter(actividad -> actividad.getFechaFinInscripcion().equals(LocalDate.now().minusDays(1)))
-                .toList();
+        LocalDate ayer = LocalDate.now().minusDays(1);
 
-        // Por cada actividad cuyo plazo de inscripción acabe de terminar, se revisan sus solicitudes
-        // con el criterio dado
-        for (Actividad actividad : acts) {
+        List<Long> ids = repositorioActividades.obtenerIdsDeActividadesConFinDeInscripcion(ayer);
+
+        for (long id : ids) {
+            // Por cada actividad cuyo plazo de inscripción acabe de terminar, se revisan sus solicitudes
+            // con el criterio dado
+            Actividad actividad = repositorioActividades.buscarActividadPorId(id).get();
             actividad.revisarSolicitudes();
         }
     }
 
 
+    @Transactional
     public void modificarAcompaniantesSolicitudUsuario(@NotNull Solicitud solicitud, int n){
-        Usuario solicitante = socios.get(solicitud.getSolicitante().getEmail());
+        Usuario solicitante = repositorioUsuarios.actualizar(solicitud.getSolicitante());
         solicitante.getSolicitudes().get(solicitante.getSolicitudes().indexOf(solicitud)).modificarAcompaniantes(n);
     }
 }

@@ -14,7 +14,7 @@ public class TestSolicitud {
     public void setUp() {
         Usuario solicitante = new Usuario("nombre", "apellidos", "email", "telefono", "password", true, true);
         Actividad actividad = new Actividad("titulo", "descripcion", 10, 2021, 10, null, null, null);
-        actividad.aniadirSolicitud(new Solicitud(2, solicitante, actividad));
+        //actividad.Solicitud(new Solicitud(2, solicitante, actividad));
         solicitud = actividad.getSolicitudes().get(0);
     }
     @Test

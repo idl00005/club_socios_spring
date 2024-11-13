@@ -5,10 +5,7 @@ import java.util.List;
 import java.util.Objects;
 
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 
 
@@ -42,7 +39,7 @@ public class Usuario {
     private boolean cuotaPagada;
 
     //Lista de las solicitudes del usuario
-    @OneToMany
+    @OneToMany(fetch = FetchType.LAZY)
     List<Solicitud> solicitudes;
 
 

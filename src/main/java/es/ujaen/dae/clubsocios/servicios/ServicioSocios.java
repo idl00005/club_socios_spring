@@ -33,8 +33,14 @@ public class ServicioSocios {
         }
         Solicitud solicitud = actividad.crearSolicitud(nAcompaniantes, usuario);
 
+        // Si tiene la cuota pagada y quedan plazas, se le asigna la plaza automáticamente
+        if (usuario.isCuotaPagada() && actividad.getPlazasDisponibles() > 0) {
+            solicitud.setPlazasConcedidas(1);
+            actividad.setPlazasDisponibles(actividad.getPlazasDisponibles() - 1);
+        }
+
         // Asociamos la solicitud en la simulación de base de datos
-        servicioDirectivos.aniadirSolicitudEnActividad(actividad.getId(), solicitud);
+        servicioDirectivos.aniadirSolicitudEnActividad(actividad, solicitud);
     }
 
 
