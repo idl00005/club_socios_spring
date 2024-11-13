@@ -38,9 +38,6 @@ public class ServicioSocios {
             solicitud.setPlazasConcedidas(1);
             actividad.setPlazasDisponibles(actividad.getPlazasDisponibles() - 1);
         }
-
-        // Asociamos la solicitud en la simulación de base de datos
-        servicioDirectivos.aniadirSolicitudEnActividad(actividad, solicitud);
     }
 
 

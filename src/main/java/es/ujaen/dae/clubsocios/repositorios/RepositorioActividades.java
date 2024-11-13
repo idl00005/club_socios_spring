@@ -32,8 +32,12 @@ public class RepositorioActividades {
         em.remove(actividad);
     }
 
-    public Actividad actualizar(Actividad actividad) {
+    public Actividad actualizarActividad(Actividad actividad) {
         return em.merge(actividad);
+    }
+
+    public Solicitud actualizarSolicitud(Solicitud solicitud) {
+        return em.merge(solicitud);
     }
 
 

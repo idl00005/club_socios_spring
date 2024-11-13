@@ -17,7 +17,6 @@ import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDate;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Validated
 @Service
@@ -54,12 +53,6 @@ public class ServicioDirectivos {
     }
 
 
-    @Transactional
-    public void aniadirSolicitudEnActividad(Actividad actividad, Solicitud solicitud) {
-        actividad = repositorioActividades.actualizar(actividad);
-        actividad.crearSolicitud(solicitud.getNAcompaniantes(), solicitud.getSolicitante());
-    }
-
     /**
      *
      * @param email
@@ -80,8 +73,11 @@ public class ServicioDirectivos {
      */
     @Transactional
     public void aprobarSolicitud(@Valid @NotNull Solicitud solicitud, int cuantasPlazas) {
-        Actividad actividad = repositorioActividades.actualizar(solicitud.getActividad());
-        actividad.aprobarSolicitud(solicitud, cuantasPlazas);
+        solicitud = repositorioActividades.actualizarSolicitud(solicitud);
+        if (solicitud.getActividad().getPlazasDisponibles() < cuantasPlazas) {
+            throw new PlazasInsuficientes();
+        }
+        solicitud.modificarAcompaniantes(cuantasPlazas);
     }
 
 
@@ -93,7 +89,7 @@ public class ServicioDirectivos {
      */
     @Transactional
     public void revisarSolicitudes(@Valid @NotNull Actividad actividad){
-        actividad = repositorioActividades.actualizar(actividad);
+        actividad = repositorioActividades.actualizarActividad(actividad);
         actividad.revisarSolicitudes();
     }
 
@@ -116,7 +112,7 @@ public class ServicioDirectivos {
 
     @Transactional
     public void modificarAcompaniantesSolicitudUsuario(@NotNull Solicitud solicitud, int n){
-        Usuario solicitante = repositorioUsuarios.actualizar(solicitud.getSolicitante());
-        solicitante.getSolicitudes().get(solicitante.getSolicitudes().indexOf(solicitud)).modificarAcompaniantes(n);
+        solicitud = repositorioActividades.actualizarSolicitud(solicitud);
+        solicitud.modificarAcompaniantes(n);
     }
 }
