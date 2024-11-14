@@ -144,7 +144,11 @@ class TestServicios {
 		assertThatThrownBy( () -> servicioSocios.modificarAcompaniantesSolicitud(solicitud,-5)).isInstanceOf(ConstraintViolationException.class);
 		assertEquals(3,solicitud.getNAcompaniantes());
 		servicioSocios.modificarAcompaniantesSolicitud(solicitud,1);
-		assertEquals(1,solicitud.getNAcompaniantes());
+		// Recuperamos la solicitud con el valor actualizado
+		Optional<Solicitud> solicitudRecuperada= servicioSocios.visualizarSolicitudes(registrado.get()).stream()
+				.filter(s -> s.getId() == solicitud.getId())
+				.findFirst();
+		assertEquals(1,solicitudRecuperada.get().getNAcompaniantes());
 	}
 
 
