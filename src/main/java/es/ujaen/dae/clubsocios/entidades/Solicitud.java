@@ -1,6 +1,9 @@
 package es.ujaen.dae.clubsocios.entidades;
 
 import es.ujaen.dae.clubsocios.excepciones.PlazasInsuficientes;
+import es.ujaen.dae.clubsocios.repositorios.RepositorioActividades;
+import es.ujaen.dae.clubsocios.repositorios.RepositorioUsuarios;
+import es.ujaen.dae.clubsocios.servicios.ServicioSocios;
 import jakarta.persistence.*;
 import jakarta.validation.*;
 import jakarta.validation.constraints.NotNull;
@@ -52,6 +55,7 @@ public class Solicitud {
 
     public void modnAcompaniantes(int nAcompaniantes) {
         this.nAcompaniantes = nAcompaniantes;
+
     }
 
     public long getId() {

@@ -62,6 +62,12 @@ public class RepositorioActividades {
                 .getResultList();
     }
 
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<Solicitud>obtenerSolicitudes(){
+        return em.createQuery("SELECT s FROM Solicitud s",Solicitud.class).getResultList();
+    }
+
+
 
     public void guardarSolicitud(Solicitud solicitud) {
         em.persist(solicitud);
