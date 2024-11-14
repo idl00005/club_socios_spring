@@ -53,6 +53,7 @@ public class Actividad {
         this.fechaCelebracion = fechaCelebracion;
         this.fechaIniInscripcion = fechaIniInscripcion;
         this.fechaFinInscripcion = fechaFinInscripcion;
+        this.solicitudes = new ArrayList<>();
     }
 
     public Actividad() {

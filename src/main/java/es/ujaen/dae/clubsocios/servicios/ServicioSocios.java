@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Validated
 @Service
@@ -41,11 +42,11 @@ public class ServicioSocios {
             throw new ActividadInvalida();
         }
         actividad = repositorioActividades.actualizarActividad(actividad);
-        Hibernate.initialize(usuario.getSolicitudes());
+        usuario = repositorioUsuarios.actualizar(usuario);
+
         Solicitud solicitud = actividad.crearSolicitud(nAcompaniantes, usuario);
 
         // Si tiene la cuota pagada y quedan plazas, se le asigna la plaza automáticamente
-        usuario = repositorioUsuarios.actualizar(usuario);
         if (usuario.isCuotaPagada() && actividad.getPlazasDisponibles() > 0) {
             solicitud.setPlazasConcedidas(1);
             actividad.setPlazasDisponibles(actividad.getPlazasDisponibles() - 1);
@@ -68,11 +69,20 @@ public class ServicioSocios {
     }
 
     /**
+     * @brief Visualiza las actividades de un usuario.
+     * @param u El usuario cuyas actividades se desean visualizar.
+     * @return Una lista de objetos Actividad correspondientes a las solicitudes del usuario.
+     */
+    public List<Solicitud> visualizarSolicitudes(@NotNull @Valid Usuario u){
+        return repositorioActividades.obtererSolicitudesUsuarioId(u.getEmail());
+    }
+
+    /**
      * @brief Modifica el número de acompañantes en una solicitud.
      * @param s La solicitud cuya cantidad de acompañantes se va a modificar.
      * @param n El número de acompañantes a agregar o quitar.
      */
-    public void modificarAcompaniantesSolicitud(@NotNull Solicitud s, int n){
+    public void modificarAcompaniantesSolicitud(@NotNull Solicitud s,@PositiveOrZero int n){
         servicioDirectivos.modificarAcompaniantesSolicitudUsuario(s,n);
     }
 }

@@ -51,11 +51,7 @@ public class Solicitud {
     }
 
     public void modnAcompaniantes(int nAcompaniantes) {
-        if(actividad.getPlazasDisponibles() >= nAcompaniantes){
-            this.nAcompaniantes = nAcompaniantes;
-        } else {
-            throw new PlazasInsuficientes();
-        }
+        this.nAcompaniantes = nAcompaniantes;
     }
 
     public long getId() {

@@ -7,6 +7,7 @@ import es.ujaen.dae.clubsocios.excepciones.PlazasInsuficientes;
 import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioActividades;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioUsuarios;
+import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.transaction.annotation.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -111,7 +112,7 @@ public class ServicioDirectivos {
 
 
     @Transactional
-    public void modificarAcompaniantesSolicitudUsuario(@NotNull Solicitud solicitud, int n){
+    public void modificarAcompaniantesSolicitudUsuario(@NotNull Solicitud solicitud,@PositiveOrZero int n){
         solicitud = repositorioActividades.actualizarSolicitud(solicitud);
         solicitud.modnAcompaniantes(n);
     }

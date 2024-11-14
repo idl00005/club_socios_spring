@@ -66,7 +66,6 @@ public class Usuario {
     }
 
     public Usuario() {
-        // Constructor vacío requerido por JPA
     }
 
     public String getEmail() {

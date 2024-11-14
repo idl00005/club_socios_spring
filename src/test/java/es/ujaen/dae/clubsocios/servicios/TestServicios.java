@@ -140,11 +140,11 @@ class TestServicios {
 		Optional<Usuario> registrado = servicioDirectivos.login("usuario1@email.com", "usuario1");
 		servicioSocios.realizarSolicitud(registrado.get(),actividad,3);
 
-		Solicitud solicitud = registrado.get().getSolicitudes().get(0);
-		servicioSocios.modificarAcompaniantesSolicitud(solicitud,-5);
-		assertEquals(0,solicitud.getNAcompaniantes());
-		servicioSocios.modificarAcompaniantesSolicitud(solicitud,3);
-		assertEquals(6,solicitud.getNAcompaniantes());
+		Solicitud solicitud = servicioSocios.visualizarSolicitudes(registrado.get()).get(0);
+		assertThatThrownBy( () -> servicioSocios.modificarAcompaniantesSolicitud(solicitud,-5)).isInstanceOf(ConstraintViolationException.class);
+		assertEquals(3,solicitud.getNAcompaniantes());
+		servicioSocios.modificarAcompaniantesSolicitud(solicitud,1);
+		assertEquals(1,solicitud.getNAcompaniantes());
 	}
 
 

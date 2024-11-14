@@ -55,6 +55,13 @@ public class RepositorioActividades {
         ).getResultList();
     }
 
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<Solicitud> obtererSolicitudesUsuarioId(String usuarioId) {
+        return em.createQuery("SELECT s FROM Solicitud s WHERE s.solicitante.id = :usuarioId", Solicitud.class)
+                .setParameter("usuarioId", usuarioId)
+                .getResultList();
+    }
+
 
     public void guardarSolicitud(Solicitud solicitud) {
         em.persist(solicitud);
