@@ -37,9 +37,9 @@ public class TestSolicitud {
 
     @Test
     public void modificarAcompaniantesValido() {
-        solicitud.modificarAcompaniantes(1);
+        solicitud.modnAcompaniantes(1);
         assertEquals(3, solicitud.getNAcompaniantes(), "Solicitud nAcompaniantes no tiene el valor esperado");
-        solicitud.modificarAcompaniantes(-50);
+        solicitud.modnAcompaniantes(-50);
         assertEquals(0, solicitud.getNAcompaniantes(), "Solicitud nAcompaniantes no tiene el valor esperado");
     }
 }

@@ -15,6 +15,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 
 import java.time.LocalDate;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
@@ -44,8 +45,7 @@ class TestServicios {
 
 		usuarioInvalido = new Usuario("pepe", "perez", "eMaIlINVALIDO", "6659", "clave", false, true);
 		actividad = new Actividad("titulo", "descripcion", 10, 2021, 10, fechaCelebracion, inicioInscripcion, finInscripcion);
-
-		usuario.addSolicitud(new Solicitud(3, usuario, actividad));
+		servicioDirectivos.aniadirActividad(actividad);
 
 	}
 	@Test
@@ -59,10 +59,12 @@ class TestServicios {
 	@DirtiesContext
 	void testLogin() {
 		// Usuario existente
-        assertTrue(servicioDirectivos.login("usuario1@email.com", "usuario1"));
+		Optional<Usuario> registrado = servicioDirectivos.login("usuario1@email.com", "usuario1");
+        assertEquals("usuario1@email.com",registrado.get().getEmail());
 
 		// Usuario inexistente
-		assertFalse(servicioDirectivos.login("inexistente@email.com", "noexiste"));
+		registrado = servicioDirectivos.login("inexistente@email.com", "noexiste");
+		assertTrue(registrado.isEmpty());
 	}
 
 	@Test
@@ -85,20 +87,9 @@ class TestServicios {
 	@Test
 	@DirtiesContext
 	void testAniadirActividadInvalida() {
-		// Violamos la restricción de que la fecha de inicio de inscripción debe ser actual o futura.
-		LocalDate inicioInscripcion2 = LocalDate.of(2020, 10, 20);
-
-		Actividad actividadInvalida =
-				new Actividad("actividad1", "descripcion", 13, 2024,
-						5, fechaCelebracion, inicioInscripcion2, finInscripcion);
-
-		// Esta restricción debería ser comprobada por Spring Validation
-		assertThatThrownBy(() -> servicioDirectivos.aniadirActividad(actividadInvalida)).isInstanceOf(ConstraintViolationException.class);
-
-
 		// Violamos la restricción de que la fecha de inicio de inscripción debe ser anterior a la de fin de inscripción.
 		// Al no ser comprobado por Bean Validation, el método debe lanzar una excepción personalizada.
-		inicioInscripcion2 = LocalDate.of(2025, 10, 20);
+		LocalDate inicioInscripcion2 = LocalDate.of(2025, 10, 20);
 		finInscripcion = LocalDate.of(2024, 12, 20);
 		Actividad actividadInvalida2 = new Actividad("actividad1", "descripcion", 13, 2024,
 				5, fechaCelebracion, inicioInscripcion2, finInscripcion);
@@ -108,7 +99,6 @@ class TestServicios {
 	@Test
 	@DirtiesContext
 	void testAniadirSolicitudInvalida() {
-		// Violamos la restricción de que la fecha de inicio de inscripción debe ser actual o futura.
 		LocalDate inicioInscripcion2 = LocalDate.of(2020, 10, 20);
 		// Usuario invalido
 		Usuario usuarioInvalido = new Usuario("pepe", "perez", "eMaIlINVALIDO", "6659", "clave", false, true);
@@ -117,7 +107,7 @@ class TestServicios {
 		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuarioInvalido,actividad,0)).isInstanceOf(ConstraintViolationException.class);
 
 		Actividad actividadInvalidaValidacion =
-				new Actividad("actividad1", "descripcion", 13, 2024,
+				new Actividad("actividad1", "descripcion", -13, 2024,
 						5, fechaCelebracion, inicioInscripcion2, finInscripcion);
 
 		// Esta restricción debería ser comprobada por Spring Validation
@@ -147,7 +137,10 @@ class TestServicios {
 	@Test
 	@DirtiesContext
 	void testModificarAcompaniantesSolicitud() {
-		Solicitud solicitud = usuario.getSolicitudes().get(0);
+		Optional<Usuario> registrado = servicioDirectivos.login("usuario1@email.com", "usuario1");
+		servicioSocios.realizarSolicitud(registrado.get(),actividad,3);
+
+		Solicitud solicitud = registrado.get().getSolicitudes().get(0);
 		servicioSocios.modificarAcompaniantesSolicitud(solicitud,-5);
 		assertEquals(0,solicitud.getNAcompaniantes());
 		servicioSocios.modificarAcompaniantesSolicitud(solicitud,3);

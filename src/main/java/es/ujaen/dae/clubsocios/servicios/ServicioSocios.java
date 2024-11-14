@@ -4,11 +4,15 @@ import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
+import es.ujaen.dae.clubsocios.repositorios.RepositorioActividades;
+import es.ujaen.dae.clubsocios.repositorios.RepositorioUsuarios;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.ArrayList;
@@ -19,6 +23,10 @@ public class ServicioSocios {
 
     @Autowired
     ServicioDirectivos servicioDirectivos;
+    @Autowired
+    RepositorioActividades repositorioActividades;
+    @Autowired
+    RepositorioUsuarios repositorioUsuarios;
 
     /**
      * @brief Realiza una solicitud para una actividad.
@@ -27,17 +35,22 @@ public class ServicioSocios {
      * @param nAcompaniantes Número de acompañantes que el usuario desea añadir a la solicitud.
      * @throws ActividadInvalida Si la actividad no es válida (comprueba la coherencia de las fechas de la actividad).
      */
-    public void realizarSolicitud(@Valid Usuario usuario, @NotNull @Valid Actividad actividad, @PositiveOrZero int nAcompaniantes){
+    @Transactional
+    public void realizarSolicitud(@NotNull @Valid Usuario usuario, @NotNull @Valid Actividad actividad, @PositiveOrZero int nAcompaniantes){
         if (!actividad.esValida()) {
             throw new ActividadInvalida();
         }
+        actividad = repositorioActividades.actualizarActividad(actividad);
+        Hibernate.initialize(usuario.getSolicitudes());
         Solicitud solicitud = actividad.crearSolicitud(nAcompaniantes, usuario);
 
         // Si tiene la cuota pagada y quedan plazas, se le asigna la plaza automáticamente
+        usuario = repositorioUsuarios.actualizar(usuario);
         if (usuario.isCuotaPagada() && actividad.getPlazasDisponibles() > 0) {
             solicitud.setPlazasConcedidas(1);
             actividad.setPlazasDisponibles(actividad.getPlazasDisponibles() - 1);
         }
+        repositorioActividades.guardarSolicitud(solicitud);
     }
 
 
@@ -60,7 +73,6 @@ public class ServicioSocios {
      * @param n El número de acompañantes a agregar o quitar.
      */
     public void modificarAcompaniantesSolicitud(@NotNull Solicitud s, int n){
-        s.modificarAcompaniantes(n);
         servicioDirectivos.modificarAcompaniantesSolicitudUsuario(s,n);
     }
 }
