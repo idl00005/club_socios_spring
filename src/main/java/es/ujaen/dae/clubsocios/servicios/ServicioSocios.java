@@ -85,8 +85,4 @@ public class ServicioSocios {
     public void modificarAcompaniantesSolicitud(@NotNull Solicitud s,@PositiveOrZero int n){
         servicioDirectivos.modificarAcompaniantesSolicitudUsuario(s,n);
     }
-
-    public List<Solicitud>obtenerSolicitudes(){
-        return repositorioActividades.obtenerSolicitudes();
-    }
 }

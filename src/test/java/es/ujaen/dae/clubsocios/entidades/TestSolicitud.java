@@ -9,58 +9,80 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.Optional;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(classes = ClubSocios.class)
-
+@Transactional
 public class TestSolicitud {
+
     @Autowired
     ServicioSocios servicioSocios;
+
     @Autowired
     ServicioDirectivos servicioDirectivos;
-    LocalDate inicioInscripcion = LocalDate.of(2024, 10, 20);
-    LocalDate finInscripcion = LocalDate.of(2024, 10, 29);
-    LocalDate fechaCelebracion = LocalDate.of(2025, 1, 10);
+
     private Solicitud solicitud;
+    private Usuario solicitante;
+    private Actividad actividad;
+
     @BeforeEach
     public void setUp() {
-        Usuario solicitante = new Usuario("nombre", "apellidos", "mail@prueba.es", "600000000", "password", true, true);
+        solicitante = new Usuario("nombre", "apellidos", "mail@prueba.es", "600000000", "password", true, true);
         servicioDirectivos.crearNuevoSocio(solicitante);
-        Actividad actividad = new Actividad("titulo", "descripcion", 10, 2021, 10, fechaCelebracion, inicioInscripcion, finInscripcion);
+
+        // Crear y añadir una actividad
+        actividad = new Actividad("titulo", "descripcion", 10, 2021, 10, LocalDate.of(2025, 1, 10),
+                LocalDate.of(2024, 10, 20), LocalDate.of(2024, 10, 29));
         servicioDirectivos.aniadirActividad(actividad);
-        servicioSocios.realizarSolicitud(solicitante,actividad,2);
 
+        // Realizar una solicitud con 2 acompañantes
+        servicioSocios.realizarSolicitud(solicitante, actividad, 2);
         solicitud = servicioSocios.visualizarSolicitudes(solicitante).get(0);
-
     }
+
     @Test
     public void idValido() {
-        assertTrue(solicitud.getId() >= 1 && solicitud.getId() <= Integer.MAX_VALUE, "Solicitud id no esta en un rango valido");
-    }
-
-
-
-    @Test
-    public void nAcompaniantesValido() {
-        assertEquals(2, solicitud.getNAcompaniantes(), "Solicitud nAcompaniantes no tiene el valor esperado");
+        Optional<Usuario> userLogin = servicioDirectivos.login("mail@prueba.es", "password");
+        Solicitud solicitud = servicioSocios.visualizarSolicitudes(userLogin.get()).get(0);
+        assertTrue(solicitud.getId() >= 1 && solicitud.getId() <= Integer.MAX_VALUE, "Solicitud id no está en un rango válido");
     }
 
     @Test
     public void solicitanteValido() {
-        Usuario usuario = solicitud.getSolicitante();
-        assertNotNull(usuario, "El usuario de la solicitud no debe ser nulo");
+        Optional<Usuario> userLogin = servicioDirectivos.login("mail@prueba.es", "password");
+        Solicitud solicitud = servicioSocios.visualizarSolicitudes(userLogin.get()).get(0);
+        assertNotNull(solicitud.getSolicitante(), "El usuario de la solicitud no debe ser nulo");
+    }
+
+    @Test
+    public void nAcompaniantesValido() {
+        Optional<Usuario> userLogin = servicioDirectivos.login("mail@prueba.es", "password");
+        Solicitud solicitud = servicioSocios.visualizarSolicitudes(userLogin.get()).get(0);
+        assertEquals(2, solicitud.getNAcompaniantes(), "Solicitud nAcompaniantes no tiene el valor esperado");
     }
 
     @Test
     @DirtiesContext
     public void modificarAcompaniantesValido() {
+        Optional<Usuario> userLogin = servicioDirectivos.login("mail@prueba.es", "password");
+        Solicitud soli = servicioSocios.visualizarSolicitudes(userLogin.get()).get(0);
 
-        servicioSocios.modificarAcompaniantesSolicitud(solicitud,3);
-        assertEquals(3, solicitud.getNAcompaniantes(), "Solicitud nAcompaniantes no tiene el valor esperado");
-        servicioSocios.modificarAcompaniantesSolicitud(solicitud,-50);
-        assertEquals(0, solicitud.getNAcompaniantes(), "Solicitud nAcompaniantes no tiene el valor esperado");
+        // Modificar los acompañantes a 3
+        servicioSocios.modificarAcompaniantesSolicitud(soli, 3);
+        assertEquals(3, servicioSocios.visualizarSolicitudes(userLogin.get()).get(0).getNAcompaniantes(),
+                "Solicitud nAcompaniantes no tiene el valor esperado");
+
+        // Intentar modificar con un valor negativo
+        assertThatThrownBy(() -> servicioSocios.modificarAcompaniantesSolicitud(soli, -50)).isInstanceOf(ConstraintViolationException.class);
+
+        // Comprobar que el número de acompañantes sigue siendo 3
+        assertEquals(3, servicioSocios.visualizarSolicitudes(userLogin.get()).get(0).getNAcompaniantes(),
+                "Solicitud nAcompaniantes no tiene el valor esperado después de un intento de valor negativo");
     }
 }
