@@ -1,14 +1,11 @@
 package es.ujaen.dae.clubsocios.entidades;
 
+import es.ujaen.dae.clubsocios.excepciones.PlazasInsuficientes;
 import jakarta.persistence.*;
 import jakarta.validation.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-import org.springframework.validation.annotation.Validated;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -53,16 +50,11 @@ public class Solicitud {
         this.fechaSolicitud = LocalDateTime.now();
     }
 
-
-    /**
-     * @brief Modifica el número de acompañantes.
-     * @param n El número de acompañantes a agregar (puede ser negativo).
-     */
-    public void modificarAcompaniantes(int n){
-        if(nAcompaniantes + n < 0){
-            nAcompaniantes = 0;
-        } else{
-            nAcompaniantes += n;
+    public void modnAcompaniantes(int nAcompaniantes) {
+        if(actividad.getPlazasDisponibles() >= nAcompaniantes){
+            this.nAcompaniantes = nAcompaniantes;
+        } else {
+            throw new PlazasInsuficientes();
         }
     }
 

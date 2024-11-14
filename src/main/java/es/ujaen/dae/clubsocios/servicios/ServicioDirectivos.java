@@ -77,7 +77,7 @@ public class ServicioDirectivos {
         if (solicitud.getActividad().getPlazasDisponibles() < cuantasPlazas) {
             throw new PlazasInsuficientes();
         }
-        solicitud.modificarAcompaniantes(cuantasPlazas);
+        solicitud.modnAcompaniantes(cuantasPlazas);
     }
 
 
@@ -113,6 +113,6 @@ public class ServicioDirectivos {
     @Transactional
     public void modificarAcompaniantesSolicitudUsuario(@NotNull Solicitud solicitud, int n){
         solicitud = repositorioActividades.actualizarSolicitud(solicitud);
-        solicitud.modificarAcompaniantes(n);
+        solicitud.modnAcompaniantes(n);
     }
 }
