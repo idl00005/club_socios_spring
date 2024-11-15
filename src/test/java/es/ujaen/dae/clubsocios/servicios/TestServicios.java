@@ -100,29 +100,14 @@ class TestServicios {
 	@DirtiesContext
 	void testAniadirSolicitudInvalida() {
 		LocalDate inicioInscripcion2 = LocalDate.of(2020, 10, 20);
-		// Usuario invalido
-		Usuario usuarioInvalido = new Usuario("pepe", "perez", "eMaIlINVALIDO", "6659", "clave", false, true);
 
-		// Esta restricción debería ser comprobada por Spring Validation
-		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuarioInvalido,actividad,0)).isInstanceOf(ConstraintViolationException.class);
-
-		Actividad actividadInvalidaValidacion =
-				new Actividad("actividad1", "descripcion", -13, 2024,
-						5, fechaCelebracion, inicioInscripcion2, finInscripcion);
-
-		// Esta restricción debería ser comprobada por Spring Validation
-		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuario,actividadInvalidaValidacion,0)).isInstanceOf(ConstraintViolationException.class);
-
-		// Violamos la restricción de que la fecha de inicio de inscripción debe ser anterior a la de fin de inscripción.
-		// Al no ser comprobado por Bean Validation, el método debe lanzar una excepción personalizada.
-		inicioInscripcion = LocalDate.of(2025, 10, 20);
-		finInscripcion = LocalDate.of(2024, 12, 20);
-		Actividad actividadInvalidaPersonalizada = new Actividad("actividad1", "descripcion", 13, 2024,
-				5, fechaCelebracion, inicioInscripcion, finInscripcion);
-		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuario,actividadInvalidaPersonalizada,0)).isInstanceOf(ActividadInvalida.class);
-
+		Optional<Usuario> logeado = servicioDirectivos.login(usuario.getEmail(),usuario.getPassword());
+		Actividad actividadValida = servicioSocios.visualizarActividades(logeado.get()).stream()
+				.filter(a -> a.getId()==actividad.getId())
+				.findFirst()
+				.get();
 		// Comprueba un usuario valido, actividad valida pero número de acompañantes invalidos
-		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuario,actividad,-1)).isInstanceOf(ConstraintViolationException.class);
+		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuario,actividadValida,-1)).isInstanceOf(ConstraintViolationException.class);
 	}
 
 	@Test

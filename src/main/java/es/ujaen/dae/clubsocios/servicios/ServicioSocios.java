@@ -9,13 +9,11 @@ import es.ujaen.dae.clubsocios.repositorios.RepositorioUsuarios;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
-import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Validated
@@ -57,21 +55,17 @@ public class ServicioSocios {
 
     /**
      * @brief Visualiza las actividades de un usuario.
-     * @param u El usuario cuyas actividades se desean visualizar.
+     * @param u El usuario que ha iniciado sesión
      * @return Una lista de objetos Actividad correspondientes a las solicitudes del usuario.
      */
-    public ArrayList<Actividad> visualizarActividades(@NotNull @Valid Usuario u){
-        ArrayList<Actividad> actividades = new ArrayList<>();
-        for(Solicitud s: u.getSolicitudes()){
-            actividades.add(s.getActividad());
-        }
-        return actividades;
+    public List<Actividad> visualizarActividades(@NotNull @Valid Usuario u){
+        return repositorioActividades.obtenerActividades();
     }
 
     /**
-     * @brief Visualiza las actividades de un usuario.
-     * @param u El usuario cuyas actividades se desean visualizar.
-     * @return Una lista de objetos Actividad correspondientes a las solicitudes del usuario.
+     * @brief Visualiza las solicitudes de un usuario.
+     * @param u El usuario cuyas solicitudes se desean visualizar.
+     * @return Una lista de objetos Solicitud correspondientes a las solicitudes del usuario.
      */
     public List<Solicitud> visualizarSolicitudes(@NotNull @Valid Usuario u){
         return repositorioActividades.obtererSolicitudesUsuarioId(u.getEmail());
