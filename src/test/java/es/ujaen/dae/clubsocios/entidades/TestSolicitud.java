@@ -43,27 +43,27 @@ public class TestSolicitud {
 
         // Realizar una solicitud con 2 acompañantes
         servicioSocios.realizarSolicitud(solicitante, actividad, 2);
-        solicitud = servicioSocios.visualizarSolicitudes(solicitante).get(0);
+        solicitud = servicioSocios.obtenerSolicitudes(solicitante).get(0);
     }
 
     @Test
     public void idValido() {
         Optional<Usuario> userLogin = servicioDirectivos.login("mail@prueba.es", "password");
-        Solicitud solicitud = servicioSocios.visualizarSolicitudes(userLogin.get()).get(0);
+        Solicitud solicitud = servicioSocios.obtenerSolicitudes(userLogin.get()).get(0);
         assertTrue(solicitud.getId() >= 1 && solicitud.getId() <= Integer.MAX_VALUE, "Solicitud id no está en un rango válido");
     }
 
     @Test
     public void solicitanteValido() {
         Optional<Usuario> userLogin = servicioDirectivos.login("mail@prueba.es", "password");
-        Solicitud solicitud = servicioSocios.visualizarSolicitudes(userLogin.get()).get(0);
+        Solicitud solicitud = servicioSocios.obtenerSolicitudes(userLogin.get()).get(0);
         assertNotNull(solicitud.getSolicitante(), "El usuario de la solicitud no debe ser nulo");
     }
 
     @Test
     public void nAcompaniantesValido() {
         Optional<Usuario> userLogin = servicioDirectivos.login("mail@prueba.es", "password");
-        Solicitud solicitud = servicioSocios.visualizarSolicitudes(userLogin.get()).get(0);
+        Solicitud solicitud = servicioSocios.obtenerSolicitudes(userLogin.get()).get(0);
         assertEquals(2, solicitud.getNAcompaniantes(), "Solicitud nAcompaniantes no tiene el valor esperado");
     }
 
@@ -71,18 +71,18 @@ public class TestSolicitud {
     @DirtiesContext
     public void modificarAcompaniantesValido() {
         Optional<Usuario> userLogin = servicioDirectivos.login("mail@prueba.es", "password");
-        Solicitud soli = servicioSocios.visualizarSolicitudes(userLogin.get()).get(0);
+        Solicitud soli = servicioSocios.obtenerSolicitudes(userLogin.get()).get(0);
 
         // Modificar los acompañantes a 3
         servicioSocios.modificarAcompaniantesSolicitud(soli, 3);
-        assertEquals(3, servicioSocios.visualizarSolicitudes(userLogin.get()).get(0).getNAcompaniantes(),
+        assertEquals(3, servicioSocios.obtenerSolicitudes(userLogin.get()).get(0).getNAcompaniantes(),
                 "Solicitud nAcompaniantes no tiene el valor esperado");
 
         // Intentar modificar con un valor negativo
         assertThatThrownBy(() -> servicioSocios.modificarAcompaniantesSolicitud(soli, -50)).isInstanceOf(ConstraintViolationException.class);
 
         // Comprobar que el número de acompañantes sigue siendo 3
-        assertEquals(3, servicioSocios.visualizarSolicitudes(userLogin.get()).get(0).getNAcompaniantes(),
+        assertEquals(3, servicioSocios.obtenerSolicitudes(userLogin.get()).get(0).getNAcompaniantes(),
                 "Solicitud nAcompaniantes no tiene el valor esperado después de un intento de valor negativo");
     }
 }

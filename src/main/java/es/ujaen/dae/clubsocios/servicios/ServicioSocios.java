@@ -58,7 +58,7 @@ public class ServicioSocios {
      * @param u El usuario que ha iniciado sesión
      * @return Una lista de objetos Actividad correspondientes a las solicitudes del usuario.
      */
-    public List<Actividad> visualizarActividades(@NotNull @Valid Usuario u){
+    public List<Actividad> obtenerActividades(){
         return repositorioActividades.obtenerActividades();
     }
 
@@ -67,7 +67,7 @@ public class ServicioSocios {
      * @param u El usuario cuyas solicitudes se desean visualizar.
      * @return Una lista de objetos Solicitud correspondientes a las solicitudes del usuario.
      */
-    public List<Solicitud> visualizarSolicitudes(@NotNull @Valid Usuario u){
+    public List<Solicitud> obtenerSolicitudes(@NotNull @Valid Usuario u){
         return repositorioActividades.obtererSolicitudesUsuarioId(u.getEmail());
     }
 

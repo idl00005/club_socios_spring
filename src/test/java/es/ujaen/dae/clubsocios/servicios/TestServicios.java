@@ -98,25 +98,27 @@ class TestServicios {
 
 	@Test
 	@DirtiesContext
-	void testAniadirSolicitudInvalida() {
-		LocalDate inicioInscripcion2 = LocalDate.of(2020, 10, 20);
-
+	void testRealizarSolicitudInvalida() {
 		Optional<Usuario> logeado = servicioDirectivos.login(usuario.getEmail(),usuario.getPassword());
-		Actividad actividadValida = servicioSocios.visualizarActividades(logeado.get()).stream()
+		Actividad actividadValida = servicioSocios.obtenerActividades().stream()
 				.filter(a -> a.getId()==actividad.getId())
 				.findFirst()
 				.get();
 		// Comprueba un usuario valido, actividad valida pero número de acompañantes invalidos
-		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuario,actividadValida,-1)).isInstanceOf(ConstraintViolationException.class);
+		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(logeado.get(),actividadValida,-1)).isInstanceOf(ConstraintViolationException.class);
 	}
 
 	@Test
 	@DirtiesContext
-	void testVisualizarActividades() {
-		assertThatThrownBy(() -> servicioSocios.visualizarActividades(usuarioInvalido)).isInstanceOf(ConstraintViolationException.class);
-
-		servicioSocios.realizarSolicitud(usuario,actividad,0);
-		assertEquals(1, servicioSocios.visualizarActividades(usuario).size());
+	void testObtenerSolicitudes() {
+		Optional<Usuario> logeado = servicioDirectivos.login(usuario.getEmail(),usuario.getPassword());
+		Actividad actividadValida = servicioSocios.obtenerActividades().stream()
+				.filter(a -> a.getId()==actividad.getId())
+				.findFirst()
+				.get();
+		assertEquals(0, servicioSocios.obtenerSolicitudes(usuario).size());
+		servicioSocios.realizarSolicitud(logeado.get(),actividadValida,0);
+		assertEquals(1, servicioSocios.obtenerSolicitudes(usuario).size());
 	}
 
 	@Test
@@ -125,12 +127,12 @@ class TestServicios {
 		Optional<Usuario> registrado = servicioDirectivos.login("usuario1@email.com", "usuario1");
 		servicioSocios.realizarSolicitud(registrado.get(),actividad,3);
 
-		Solicitud solicitud = servicioSocios.visualizarSolicitudes(registrado.get()).get(0);
+		Solicitud solicitud = servicioSocios.obtenerSolicitudes(registrado.get()).get(0);
 		assertThatThrownBy( () -> servicioSocios.modificarAcompaniantesSolicitud(solicitud,-5)).isInstanceOf(ConstraintViolationException.class);
 		assertEquals(3,solicitud.getNAcompaniantes());
 		servicioSocios.modificarAcompaniantesSolicitud(solicitud,1);
 		// Recuperamos la solicitud con el valor actualizado
-		Optional<Solicitud> solicitudRecuperada= servicioSocios.visualizarSolicitudes(registrado.get()).stream()
+		Optional<Solicitud> solicitudRecuperada= servicioSocios.obtenerSolicitudes(registrado.get()).stream()
 				.filter(s -> s.getId() == solicitud.getId())
 				.findFirst();
 		assertEquals(1,solicitudRecuperada.get().getNAcompaniantes());
