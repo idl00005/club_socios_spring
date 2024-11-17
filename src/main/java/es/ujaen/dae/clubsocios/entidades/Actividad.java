@@ -74,8 +74,9 @@ public class Actividad {
             throw new SolicitudExistente();
         } else {
             Solicitud newSolicitud = new Solicitud(nAcompaniantes, solicitante, this);
-            if (solicitante.isCuotaPagada()) {
+            if (solicitante.isCuotaPagada() && plazasDisponibles > 0) {
                 newSolicitud.setPlazasConcedidas(1);
+                plazasDisponibles--;
             }
             solicitudes.add(newSolicitud);
             return newSolicitud;

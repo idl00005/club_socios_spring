@@ -63,15 +63,21 @@ public class RepositorioActividades {
     }
 
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-    public List<Solicitud>obtenerSolicitudes(){
+    public List<Solicitud> obtenerSolicitudes(){
         return em.createQuery("SELECT s FROM Solicitud s",Solicitud.class).getResultList();
     }
 
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-    public List<Actividad>obtenerActividades(){
+    public List<Actividad> obtenerActividades(){
         return em.createQuery("SELECT a FROM Actividad a",Actividad.class).getResultList();
     }
 
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public Optional<Actividad> obtenerActividadPorId(long idActividad){
+        return Optional.ofNullable(
+                em.find(Actividad.class, idActividad)
+        );
+    }
 
 
     public void guardarSolicitud(Solicitud solicitud) {

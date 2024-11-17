@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
+import java.util.Optional;
 
 @Validated
 @Service
@@ -35,31 +36,35 @@ public class ServicioSocios {
      * @throws ActividadInvalida Si la actividad no es válida (comprueba la coherencia de las fechas de la actividad).
      */
     @Transactional
-    public void realizarSolicitud(@NotNull @Valid Usuario usuario, @NotNull @Valid Actividad actividad, @PositiveOrZero int nAcompaniantes){
+    public Solicitud realizarSolicitud(@NotNull @Valid Usuario usuario, @NotNull @Valid Actividad actividad, @PositiveOrZero int nAcompaniantes){
         if (!actividad.esValida()) {
             throw new ActividadInvalida();
         }
         actividad = repositorioActividades.actualizarActividad(actividad);
         usuario = repositorioUsuarios.actualizar(usuario);
 
+        // actividad.crearSolicitud se encarga de comprobar las plazas dispobibles y la cuota pagada para
+        // conceder una plaza automáticamente
         Solicitud solicitud = actividad.crearSolicitud(nAcompaniantes, usuario);
-
-        // Si tiene la cuota pagada y quedan plazas, se le asigna la plaza automáticamente
-        if (usuario.isCuotaPagada() && actividad.getPlazasDisponibles() > 0) {
-            solicitud.setPlazasConcedidas(1);
-            actividad.setPlazasDisponibles(actividad.getPlazasDisponibles() - 1);
-        }
         repositorioActividades.guardarSolicitud(solicitud);
+        return solicitud;
     }
 
 
     /**
-     * @brief Visualiza las actividades de un usuario.
-     * @param u El usuario que ha iniciado sesión
-     * @return Una lista de objetos Actividad correspondientes a las solicitudes del usuario.
+     * @brief Devuelve la lista de actividades en el sistema (sin solicitudes asociadas).
+     * Se devolverán las actividades sin asociar las solicitudes, ya que mayormente servirá para hacer listado eficiente
+     * de actividades.
+     * Un directivo podrá cargar las solicitudes de una actividad mediante el método actividadConSolicitudes(actividad)
+     * en ServicioDirectivos
+     * @return Una lista de objetos Actividad
      */
     public List<Actividad> obtenerActividades(){
         return repositorioActividades.obtenerActividades();
+    }
+
+    public Optional<Actividad> obtenerActividadPorId(long idActividad) {
+        return repositorioActividades.obtenerActividadPorId(idActividad);
     }
 
     /**

@@ -54,6 +54,15 @@ public class ServicioDirectivos {
     }
 
 
+    @Transactional
+    public Actividad actividadConSolicitudes(Actividad actividad) {
+        actividad = repositorioActividades.actualizarActividad(actividad);
+        // Operación que accede a las solicitudes para que se carguen
+        actividad.getSolicitudes().size();
+        return actividad;
+    }
+
+
     /**
      *
      * @param email
@@ -61,7 +70,6 @@ public class ServicioDirectivos {
      * @brief Método para que el usuario pueda loguearse
      * @return
      */
-
     public Optional<Usuario> login(String email, String clave) {
         return repositorioUsuarios.buscar(email).filter(usuario -> usuario.getPassword().equals(clave));
     }
