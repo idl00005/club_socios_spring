@@ -50,10 +50,11 @@ public class RepositorioActividades {
 
 
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-    public List<Long> obtenerIdsDeActividadesConFinDeInscripcion(@Param("fechaFinInscripcion") LocalDate fechaFinInscripcion) {
+    public List<Long> obtenerIdsDeActividadesConFinDeInscripcion(LocalDate fechaFinInscripcion) {
         return em.createQuery(
-                "select a.id from Actividad a where a.fechaFinInscripcion = :fechaFinInscripcion"
-        ).getResultList();
+                        "select a.id from Actividad a where a.fechaFinInscripcion = :fechaFinInscripcion", Long.class)
+                .setParameter("fechaFinInscripcion", fechaFinInscripcion)
+                .getResultList();
     }
 
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
