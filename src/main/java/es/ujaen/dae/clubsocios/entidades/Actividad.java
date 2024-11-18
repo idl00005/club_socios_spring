@@ -21,6 +21,8 @@ public class Actividad {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
+    @Version
+    int version;
 
     @NotEmpty
     private String titulo;
