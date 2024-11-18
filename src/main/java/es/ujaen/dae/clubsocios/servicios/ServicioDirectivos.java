@@ -53,6 +53,15 @@ public class ServicioDirectivos {
         repositorioActividades.guardarActividad(actividad);
     }
 
+    @Transactional
+    public Optional<Actividad> obtenerActividadPorId(long idActividad) {
+        Optional<Actividad> actividad = repositorioActividades.obtenerActividadPorId(idActividad);
+        if (actividad.isPresent()) {
+            // Se cargan las solicitudes para devolver el objeto completo
+            actividad.get().getSolicitudes().size();
+        }
+        return actividad;
+    }
 
     @Transactional
     public Actividad actividadConSolicitudes(Actividad actividad) {
@@ -82,11 +91,8 @@ public class ServicioDirectivos {
      */
     @Transactional
     public void aprobarSolicitud(@Valid @NotNull Solicitud solicitud, int cuantasPlazas) {
-        solicitud = repositorioActividades.actualizarSolicitud(solicitud);
-        if (solicitud.getActividad().getPlazasDisponibles() < cuantasPlazas) {
-            throw new PlazasInsuficientes();
-        }
-        solicitud.modnAcompaniantes(cuantasPlazas);
+        Actividad actividad = repositorioActividades.actualizarActividad(solicitud.getActividad());
+        actividad.aprobarSolicitud(solicitud, cuantasPlazas);
     }
 
 
@@ -98,7 +104,11 @@ public class ServicioDirectivos {
      */
     @Transactional
     public void revisarSolicitudes(@Valid @NotNull Actividad actividad){
-        actividad = repositorioActividades.actualizarActividad(actividad);
+        Optional<Actividad> act = repositorioActividades.buscarActividadPorId(actividad.getId());
+        if (act.isEmpty()) {
+            throw new ActividadInvalida();
+        }
+        actividad = act.get();
         actividad.revisarSolicitudes();
     }
 

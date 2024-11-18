@@ -6,6 +6,8 @@ import es.ujaen.dae.clubsocios.excepciones.SolicitudNoEncontrada;
 import jakarta.persistence.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -109,8 +111,15 @@ public class Actividad {
         }
 
         // Se aprueba la solicitud de la actividad (referencia)
-        if(solicitudes.indexOf(solicitud) != -1){
-            solicitudes.get(solicitudes.indexOf(solicitud)).setPlazasConcedidas(cuantasPlazas);
+        if(solicitudes.contains(solicitud)){
+            int concedidas = cuantasPlazas;
+            Solicitud sol = solicitudes.get(solicitudes.indexOf(solicitud));
+
+            // Si el miembro ya estaba automáticamente aceptado, entonces se respeta su plaza
+            if (sol.getPlazasConcedidas() == 1) {
+                concedidas++;
+            }
+            solicitudes.get(solicitudes.indexOf(solicitud)).setPlazasConcedidas(concedidas);
         } else {
             throw new SolicitudNoEncontrada();
         }
@@ -157,13 +166,13 @@ public class Actividad {
 
             for (int i = 0; i < solicitudes.size() && plazasDisponibles > 0; i++) {
                 solicitud = solicitudes.get(i);
-                if (solicitud.getPlazasConcedidas() < solicitud.getNAcompaniantes()) {
+                if (solicitud.getPlazasConcedidas() <= solicitud.getNAcompaniantes()) {
                     solicitud.setPlazasConcedidas(solicitud.getPlazasConcedidas() + 1);
                     plazasDisponibles--;
 
                     // Vuelvo a comprobar si siguen quedando interesados en participar, para que siga haciendo tandas
                     // de comprobación
-                    if (solicitud.getPlazasConcedidas() < solicitud.getNAcompaniantes()) {
+                    if (solicitud.getPlazasConcedidas() <= solicitud.getNAcompaniantes()) {
                         quedanSolicitudes = true;
                     }
                 }

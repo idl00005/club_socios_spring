@@ -10,6 +10,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 /**
  *
@@ -55,7 +56,6 @@ public class Solicitud {
 
     public void modnAcompaniantes(int nAcompaniantes) {
         this.nAcompaniantes = nAcompaniantes;
-
     }
 
     public long getId() {
@@ -84,5 +84,18 @@ public class Solicitud {
 
     public LocalDateTime getFechaSolicitud() {
         return fechaSolicitud;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Solicitud solicitud = (Solicitud) o;
+        return id == solicitud.id;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
     }
 }

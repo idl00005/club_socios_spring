@@ -37,15 +37,18 @@ public class ServicioSocios {
      */
     @Transactional
     public Solicitud realizarSolicitud(@NotNull @Valid Usuario usuario, @NotNull @Valid Actividad actividad, @PositiveOrZero int nAcompaniantes){
-        if (!actividad.esValida()) {
+        // Se asegura funcionamiento con entidades desconectadas
+        Optional<Actividad> act = repositorioActividades.buscarActividadPorId(actividad.getId());
+        if (act.isEmpty()) {
             throw new ActividadInvalida();
         }
-        actividad = repositorioActividades.actualizarActividad(actividad);
+        actividad = act.get();
         usuario = repositorioUsuarios.actualizar(usuario);
 
         // actividad.crearSolicitud se encarga de comprobar las plazas dispobibles y la cuota pagada para
         // conceder una plaza automáticamente
         Solicitud solicitud = actividad.crearSolicitud(nAcompaniantes, usuario);
+
         repositorioActividades.guardarSolicitud(solicitud);
         return solicitud;
     }
@@ -63,9 +66,6 @@ public class ServicioSocios {
         return repositorioActividades.obtenerActividades();
     }
 
-    public Optional<Actividad> obtenerActividadPorId(long idActividad) {
-        return repositorioActividades.obtenerActividadPorId(idActividad);
-    }
 
     /**
      * @brief Visualiza las solicitudes de un usuario.

@@ -19,10 +19,6 @@ public class RepositorioActividades {
     @PersistenceContext
     EntityManager em;
 
-    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-    public Optional<Actividad> buscarActividadPorId(long id) {
-        return Optional.of(em.find(Actividad.class, id));
-    }
 
     public void guardarActividad(Actividad actividad) {
         em.persist(actividad);
@@ -30,6 +26,11 @@ public class RepositorioActividades {
 
     public void eliminarActividad(Actividad actividad) {
         em.remove(actividad);
+    }
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public Optional<Actividad> buscarActividadPorId(long id) {
+        return Optional.ofNullable(em.find(Actividad.class, id));
     }
 
     public Actividad actualizarActividad(Actividad actividad) {
