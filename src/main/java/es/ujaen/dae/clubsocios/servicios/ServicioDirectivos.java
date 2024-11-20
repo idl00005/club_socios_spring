@@ -129,6 +129,7 @@ public class ServicioDirectivos {
             Actividad actividad = repositorioActividades.buscarActividadPorId(id).get();
             actividad.revisarSolicitudes();
         }
+        notificarEstadoFinalSolicitudes();
     }
 
 

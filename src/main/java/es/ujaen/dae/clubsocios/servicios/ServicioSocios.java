@@ -59,6 +59,7 @@ public class ServicioSocios {
         Solicitud solicitud = actividad.crearSolicitud(nAcompaniantes, usuario);
 
         repositorioActividades.guardarSolicitud(solicitud);
+        notificarEstadoSolicitud(usuario);
         return solicitud;
     }
 
