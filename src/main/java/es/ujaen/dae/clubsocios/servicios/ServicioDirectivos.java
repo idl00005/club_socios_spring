@@ -8,6 +8,7 @@ import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioActividades;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioUsuarios;
 import jakarta.validation.constraints.PositiveOrZero;
+import org.springframework.cglib.core.Local;
 import org.springframework.transaction.annotation.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Validated
@@ -28,13 +30,14 @@ public class ServicioDirectivos {
 
     @Autowired
     RepositorioUsuarios repositorioUsuarios;
+    @Autowired
+    EmailService emailService;
 
     /**
-     *
      * @param usr
      * @brief Creación de nuevos usuarios
      */
-    public void crearNuevoSocio(@Valid @NotNull Usuario usr){
+    public void crearNuevoSocio(@Valid @NotNull Usuario usr) {
         if (repositorioUsuarios.buscar(usr.getEmail()).isPresent()) {
             throw new UsuarioYaRegistrado();
         }
@@ -42,11 +45,10 @@ public class ServicioDirectivos {
     }
 
     /**
-     *
      * @param actividad
      * @brief Añadir nuevas actividades
      */
-    public void aniadirActividad(@Valid Actividad actividad){
+    public void aniadirActividad(@Valid Actividad actividad) {
         if (!actividad.esValida()) {
             throw new ActividadInvalida();
         }
@@ -73,21 +75,20 @@ public class ServicioDirectivos {
 
 
     /**
-     *
      * @param email
      * @param clave
-     * @brief Método para que el usuario pueda loguearse
      * @return
+     * @brief Método para que el usuario pueda loguearse
      */
     public Optional<Usuario> login(String email, String clave) {
         return repositorioUsuarios.buscar(email).filter(usuario -> usuario.getPassword().equals(clave));
     }
 
     /**
+     * @param solicitud     Solicitud a la que se le van a conceder un número de plazas.
+     * @param cuantasPlazas Número de plazas que se van a conceder a la solicitud
      * @brief Método que permite aprobar manualmente una solicitud en específico, total o parcialmente
      * Un directivo puede asignar un número de plazas aprobadas a la solicitud
-     * @param solicitud Solicitud a la que se le van a conceder un número de plazas.
-     * @param cuantasPlazas Número de plazas que se van a conceder a la solicitud
      */
     @Transactional
     public void aprobarSolicitud(@Valid @NotNull Solicitud solicitud, int cuantasPlazas) {
@@ -97,13 +98,13 @@ public class ServicioDirectivos {
 
 
     /**
+     * @param actividad Actividad de la que se deben revisar las solicitudes
      * @brief Método que permite revisar las solicitudes y aprobar a aquellos socios que cumplan las condiciones
      * Es el método que puede ejecutar manualmente el directivo al terminar el periodo de inscripción o
      * el que se llama automáticamente desde el método asignarPlazasAutomaticamente()
-     * @param actividad Actividad de la que se deben revisar las solicitudes
      */
     @Transactional
-    public void revisarSolicitudes(@Valid @NotNull Actividad actividad){
+    public void revisarSolicitudes(@Valid @NotNull Actividad actividad) {
         Optional<Actividad> act = repositorioActividades.buscarActividadPorId(actividad.getId());
         if (act.isEmpty()) {
             throw new ActividadInvalida();
@@ -131,8 +132,56 @@ public class ServicioDirectivos {
 
 
     @Transactional
-    public void modificarAcompaniantesSolicitudUsuario(@NotNull Solicitud solicitud,@PositiveOrZero int n){
+    public void modificarAcompaniantesSolicitudUsuario(@NotNull Solicitud solicitud, @PositiveOrZero int n) {
         solicitud = repositorioActividades.actualizarSolicitud(solicitud);
         solicitud.modnAcompaniantes(n);
     }
+
+    @Transactional
+    public void notificarEstadoFinalSolicitudes() {
+        StringBuilder mensaje = new StringBuilder();
+        String asunto = "Estado Final de Solicitudes";
+        String email = "directivo@mail.es";
+        List<Actividad> actividades = repositorioActividades.obtenerActividades();
+        if (actividades!=null && actividades.size()>=0) {
+            for (Actividad actividad : actividades) {
+                if (actividad.getSolicitudes() != null && actividad.getSolicitudes().size() > 0) {
+                    mensaje.append("\n\n");
+                    mensaje.append("Actividad: ")
+                            .append(actividad.getTitulo())
+                            .append(" con ")
+                            .append(actividad.getPlazasDisponibles())
+                            .append(" plazas disponibles")
+                            .append("\n");
+                    final LocalDate fechaActual = LocalDate.now();
+                    if (actividad.getFechaFinInscripcion().isAfter(fechaActual) || actividad.getFechaFinInscripcion().isEqual(fechaActual)) {
+                        List<Solicitud> solicitudes = actividad.getSolicitudes();
+                        for (Solicitud solicitud : solicitudes) {
+                            mensaje.append("Solicitud: ")
+                                    .append(solicitud.getId())
+                                    .append(" con estado: ");
+                            if (solicitud.getNAcompaniantes() <= solicitud.getPlazasConcedidas()) {
+                                mensaje.append("Inscrito")
+                                        .append("\n");
+
+                            } else {
+                                mensaje.append("En lista de espera con ")
+                                        .append(solicitud.getNAcompaniantes() - solicitud.getPlazasConcedidas())
+                                        .append("plazas pendientes")
+                                        .append("\n");
+                            }
+
+                        }
+                        emailService.sendSimpleEmail(email, asunto, String.valueOf(mensaje));
+                    }
+                }
+            }
+        }else{
+            System.out.println("No hay solicitudes");
+        }
+    }
 }
+
+
+
+

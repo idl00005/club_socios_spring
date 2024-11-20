@@ -10,6 +10,9 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -27,6 +30,8 @@ public class ServicioSocios {
     RepositorioActividades repositorioActividades;
     @Autowired
     RepositorioUsuarios repositorioUsuarios;
+    @Autowired
+    private EmailService emailService;
 
     /**
      * @brief Realiza una solicitud para una actividad.
@@ -84,4 +89,40 @@ public class ServicioSocios {
     public void modificarAcompaniantesSolicitud(@NotNull Solicitud s,@PositiveOrZero int n){
         servicioDirectivos.modificarAcompaniantesSolicitudUsuario(s,n);
     }
+
+    /**
+     * @brief Notifica via email el estado de la solicitud
+     * @param socio
+     */
+
+    public void notificarEstadoSolicitud(@NotNull Usuario socio) {
+        if (!obtenerSolicitudes(socio).isEmpty()) {
+            String estado;
+            int calculo;
+            // Obtener la última solicitud
+            Solicitud ultimaSolicitud = obtenerSolicitudes(socio).get(obtenerSolicitudes(socio).size() - 1);
+            System.out.println(ultimaSolicitud.getPlazasConcedidas() + " - " + ultimaSolicitud.getNAcompaniantes());
+            // Determinar el estado según la última solicitud
+            if (ultimaSolicitud.getNAcompaniantes()<=ultimaSolicitud.getPlazasConcedidas()) {
+                estado = "Inscrito";
+            } else{
+                calculo = ultimaSolicitud.getNAcompaniantes()-ultimaSolicitud.getPlazasConcedidas();
+                estado = "En lista de espera" + ", queda(n) " + calculo + " plaza(s) pendiente(s)";
+            }
+
+            // Construir el mensaje después de determinar el estado
+            String mensaje = "Hola, " + socio.getEmail() + ". " +
+                    " " +
+                    "Su última solicitud está en estado: " + estado;
+            String asunto = "Estado de solicitud iniciada";
+
+            System.out.println(asunto);
+            emailService.sendSimpleEmail(socio.getEmail(), asunto, mensaje);
+
+        } else {
+            System.out.println("No hay solicitud");
+        }
+    }
+
+
 }

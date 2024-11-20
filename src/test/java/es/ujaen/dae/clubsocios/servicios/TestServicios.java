@@ -13,7 +13,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mail.SimpleMailMessage;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -131,6 +133,7 @@ class TestServicios {
 		// Se comprueba que de esa forma la actividad tiene una plaza menos que antes de realizar la solicitud
 		Actividad actividadActualizada = servicioDirectivos.obtenerActividadPorId(actividadValida.getId()).get();
 		assertThat(actividadActualizada.getPlazasDisponibles()).isEqualTo(plazasIniciales - 1);
+		servicioSocios.notificarEstadoSolicitud(usuarioValido);
 	}
 
 	@Test
@@ -375,6 +378,47 @@ class TestServicios {
 		assertThat(solicitudesActualizadas.get(2).getPlazasConcedidas()).isEqualTo(3); // s3 debe tener 3 concedidas
 		assertThat(solicitudesActualizadas.get(3).getPlazasConcedidas()).isEqualTo(3); // s4 debe tener 3 concedidas
 		assertThat(solicitudesActualizadas.get(4).getPlazasConcedidas()).isEqualTo(3); // s5 debe tener 3 concedidas
+	}
+
+	@Test
+	@DirtiesContext
+	void testNotificarEstado(){
+		Usuario user = new Usuario("u1", "ap1", "u1@mail.com", "661661661", "password", false, true);
+		Actividad act = new Actividad("QuincePlazas", "descripcion", 2, 2024, 15, fechaCelebracion, inicioInscripcion, finInscripcion);
+		servicioDirectivos.crearNuevoSocio(user);
+		servicioDirectivos.aniadirActividad(act);
+		//Realizamos la solicitud de una actividad que se quedará en lista de espera
+		Solicitud soli = servicioSocios.realizarSolicitud(user,act,3);
+		servicioSocios.notificarEstadoSolicitud(user);
+
+		//Actualizamos la solicitud para que así esta se encuentre inscrita
+		servicioDirectivos.aprobarSolicitud(soli,2);
+		servicioSocios.notificarEstadoSolicitud(user);
+	}
+
+	@Test
+	@DirtiesContext
+	void testNotificarEstadoFinal(){
+		Usuario user = new Usuario("u1", "ap1", "u1@mail.com", "661661661", "password", false, true);
+		Actividad act = new Actividad("Actividad 1", "descripcion", 2, 2024, 15, fechaCelebracion, inicioInscripcion, LocalDate.now());
+		Actividad act2 = new Actividad("Actividad 2", "descripcion", 2, 2024, 10, fechaCelebracion, inicioInscripcion,LocalDate.now());
+		servicioDirectivos.crearNuevoSocio(user);
+		servicioDirectivos.aniadirActividad(act);
+		servicioDirectivos.aniadirActividad(act2);
+
+		//Realizamos varias solicitudes para actividad1, donde algunas estarán en lista de espera y otras inscritas.
+		Solicitud soli = servicioSocios.realizarSolicitud(user,act,6);
+		Solicitud soli2 = servicioSocios.realizarSolicitud(user,act,5);
+		servicioDirectivos.aprobarSolicitud(soli2,4);
+		Solicitud soli3 = servicioSocios.realizarSolicitud(user,act,2);
+
+		//Realizamos varias solicitudes para actividad2, donde algunas estarán en lista de espera y otras inscritas.
+		Solicitud soli4 = servicioSocios.realizarSolicitud(user,act2,9);
+		servicioDirectivos.aprobarSolicitud(soli4,8);
+		Solicitud soli5 = servicioSocios.realizarSolicitud(user,act2,9);
+
+		servicioDirectivos.notificarEstadoFinalSolicitudes();
+
 	}
 
 }

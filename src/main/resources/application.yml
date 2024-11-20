@@ -1,4 +1,17 @@
-spring.dataSource.url: jdbc:mysql://localhost:889/club_de_socios
-spring.jpa.hibernate.ddl-auto: create
-spring.dataSource.username: club
-spring.dataSource.password: 1234
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:8889/club_de_socios
+    username: club
+    password: 1234
+  jpa:
+    hibernate:
+      ddl-auto: create
+
+  mail:
+    host: localhost
+    port: 25
+    username:
+    password:
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
