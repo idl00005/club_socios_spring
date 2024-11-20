@@ -25,11 +25,11 @@ public class ServicioCorreo {
     private RepositorioActividades repositorioActividades;
 
     // Método para enviar un correo simple
-    public void sendSimpleEmail(String to, String subject, String text) {
+    public void enviarCorreo(String destinatario, String asunto, String texto) {
         SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(to);
-        message.setSubject(subject);
-        message.setText(text);
+        message.setTo(destinatario);
+        message.setSubject(asunto);
+        message.setText(texto);
 
         try {
             emailSender.send(message);
@@ -77,7 +77,7 @@ public class ServicioCorreo {
                         }
 
                     }
-                    sendSimpleEmail(email, asunto, String.valueOf(mensaje));
+                    enviarCorreo(email, asunto, String.valueOf(mensaje));
                 }
             }
         }
@@ -110,7 +110,7 @@ public class ServicioCorreo {
                     "Su última solicitud está en estado: " + estado;
             String asunto = "Estado de solicitud iniciada";
 
-            sendSimpleEmail(socio.getEmail(), asunto, mensaje);
+            enviarCorreo(socio.getEmail(), asunto, mensaje);
 
         } else {
             System.out.println("No hay solicitud");

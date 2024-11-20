@@ -136,6 +136,7 @@ public class ServicioDirectivos {
     }
 
 
+    // Para ampliar el plazo de solicitud
     @Transactional
     void modFechaFinInscripcionActividad(Actividad actividad, LocalDate fecha) {
         Actividad actividadActualizada = repositorioActividades.actualizarActividad(actividad);
