@@ -4,6 +4,7 @@ import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
+import es.ujaen.dae.clubsocios.excepciones.SolicitudFueraPlazo;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioActividades;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioUsuarios;
 import jakarta.validation.Valid;
@@ -17,6 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -47,6 +50,7 @@ public class ServicioSocios {
         if (act.isEmpty()) {
             throw new ActividadInvalida();
         }
+
         actividad = act.get();
         usuario = repositorioUsuarios.actualizar(usuario);
 

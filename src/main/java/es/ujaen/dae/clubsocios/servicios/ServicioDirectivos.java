@@ -9,6 +9,7 @@ import es.ujaen.dae.clubsocios.repositorios.RepositorioActividades;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioUsuarios;
 import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.cglib.core.Local;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.transaction.annotation.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -179,6 +180,11 @@ public class ServicioDirectivos {
         }else{
             System.out.println("No hay solicitudes");
         }
+    }
+    @Transactional
+    void modFechaFinInscripcionActividad(Actividad actividad, LocalDate fecha) {
+        Actividad actividadActualizada = repositorioActividades.actualizarActividad(actividad);
+        actividadActualizada.setFechaFinInscripcion(fecha);
     }
 }
 

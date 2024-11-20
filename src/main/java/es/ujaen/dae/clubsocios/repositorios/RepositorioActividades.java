@@ -41,14 +41,6 @@ public class RepositorioActividades {
         return em.merge(solicitud);
     }
 
-
-    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-    public List<Long> obtenerIds() {
-        return em.createQuery("select a.id from Actividad a")
-                .getResultList();
-    }
-
-
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public List<Long> obtenerIdsDeActividadesConFinDeInscripcion(LocalDate fechaFinInscripcion) {
         return em.createQuery(
@@ -65,16 +57,12 @@ public class RepositorioActividades {
     }
 
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-    public List<Solicitud> obtenerSolicitudes(){
-        return em.createQuery("SELECT s FROM Solicitud s",Solicitud.class).getResultList();
-    }
-
-    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public List<Actividad> obtenerActividades(){
-        return em.createQuery("SELECT a FROM Actividad a",Actividad.class).getResultList();
+        return em.createQuery("SELECT a FROM Actividad a",Actividad.class)
+                .getResultList();
     }
 
-    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = false)
     public Optional<Actividad> obtenerActividadPorId(long idActividad){
         return Optional.ofNullable(
                 em.find(Actividad.class, idActividad)

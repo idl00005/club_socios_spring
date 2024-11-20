@@ -6,7 +6,9 @@ import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
 import es.ujaen.dae.clubsocios.excepciones.PlazasInsuficientes;
+import es.ujaen.dae.clubsocios.excepciones.SolicitudFueraPlazo;
 import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
+import es.ujaen.dae.clubsocios.repositorios.RepositorioActividades;
 import jakarta.validation.ConstraintViolationException;
 import org.hibernate.LazyInitializationException;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,7 +32,6 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest(classes = ClubSocios.class)
 @ActiveProfiles("test")
 class TestServicios {
-
 	@Autowired
 	ServicioDirectivos servicioDirectivos;
 	@Autowired
@@ -40,7 +41,7 @@ class TestServicios {
 
 	// Fechas válidas para insertar actividades de prueba
 	final LocalDate inicioInscripcion = LocalDate.of(2024, 10, 20);
-	final LocalDate finInscripcion = LocalDate.of(2024, 10, 29);
+	final LocalDate finInscripcion = LocalDate.of(2024, 12, 29);
 	final LocalDate fechaCelebracion = LocalDate.of(2025, 1, 10);
 
 	// Usuario válido como atributo para probar en tests. Se cargará en prepararTest
@@ -134,6 +135,16 @@ class TestServicios {
 		Actividad actividadActualizada = servicioDirectivos.obtenerActividadPorId(actividadValida.getId()).get();
 		assertThat(actividadActualizada.getPlazasDisponibles()).isEqualTo(plazasIniciales - 1);
 		servicioSocios.notificarEstadoSolicitud(usuarioValido);
+	}
+	@Test
+	@DirtiesContext
+	void testRealizarSolicitudFueraPlazo() {
+		// Se prueba a hacer una solicitud para una actividad cuyo plazo de inscripción ha finalizado
+		Actividad actividadFueraPlazo = new Actividad("fueraPlazo", "fueraPlazo", 2, 2024, 0, fechaCelebracion, LocalDate.of(2024, 1, 1), LocalDate.of(2024, 1, 2));
+		servicioDirectivos.aniadirActividad(actividadFueraPlazo);
+
+		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuarioValido, actividadFueraPlazo, 0))
+				.isInstanceOf(SolicitudFueraPlazo.class);
 	}
 
 	@Test
@@ -348,8 +359,7 @@ class TestServicios {
 		servicioDirectivos.crearNuevoSocio(u5CuotaNoPagada);
 
 		// Creamos una actividad que tenga como fecha de fin de inscripción el día anterior
-		LocalDate ayer = LocalDate.now().minusDays(1);
-		Actividad actividad = new Actividad("QuincePlazas", "descripcion", 2, 2024, 15, fechaCelebracion, inicioInscripcion, ayer);
+		Actividad actividad = new Actividad("QuincePlazas", "descripcion", 2, 2024, 15, fechaCelebracion, inicioInscripcion, finInscripcion);
 		servicioDirectivos.aniadirActividad(actividad);
 
 
@@ -361,17 +371,22 @@ class TestServicios {
 		s5 = servicioSocios.realizarSolicitud(u5CuotaNoPagada, actividad, 3); // 1 1 1			3
 
 
+
+		// Para la prueba modificaremos el dia de fin de incripción de la actividad a ayer
+		Optional<Actividad> actividadActualizada = servicioDirectivos.obtenerActividadPorId(actividad.getId());
+		servicioDirectivos.modFechaFinInscripcionActividad(actividadActualizada.get(), LocalDate.now().minusDays(1));
+
 		// Primero se asigna a miembros corrientes al pago que se quedaron fuera por no haber plazas en ese momento.
 		// Después se asigna a miembros que se quedaron fuera por no tener la cuota pagada.
 		// Si quedan plazas restantes, se ordenan las solicitudes por fecha. Se asignará en varias rondas
 		// una plaza por solicitud, hasta agotar las plaza disponibles.
 		servicioDirectivos.asignarPlazasAutomaticamente();
 
-		Actividad actividadActualizada = servicioDirectivos.obtenerActividadPorId(actividad.getId()).get();
-		List<Solicitud> solicitudesActualizadas = actividadActualizada.getSolicitudes();
+		actividadActualizada = servicioDirectivos.obtenerActividadPorId(actividad.getId());
+		List<Solicitud> solicitudesActualizadas = actividadActualizada.get().getSolicitudes();
 
 		// No deben quedar plazas libres tras realizar las solicitudes
-		assertThat(actividadActualizada.getPlazasDisponibles()).isEqualTo(0);
+		assertThat(actividadActualizada.get().getPlazasDisponibles()).isEqualTo(0);
 
 		assertThat(solicitudesActualizadas.get(0).getPlazasConcedidas()).isEqualTo(2); // s1 debe tener 2 concedidas
 		assertThat(solicitudesActualizadas.get(1).getPlazasConcedidas()).isEqualTo(4); // s2 debe tener 4 concedidas

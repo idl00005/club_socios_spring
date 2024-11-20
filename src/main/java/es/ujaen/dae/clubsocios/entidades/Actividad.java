@@ -2,6 +2,7 @@ package es.ujaen.dae.clubsocios.entidades;
 
 import es.ujaen.dae.clubsocios.excepciones.PlazasInsuficientes;
 import es.ujaen.dae.clubsocios.excepciones.SolicitudExistente;
+import es.ujaen.dae.clubsocios.excepciones.SolicitudFueraPlazo;
 import es.ujaen.dae.clubsocios.excepciones.SolicitudNoEncontrada;
 import jakarta.persistence.*;
 import jakarta.validation.Valid;
@@ -74,7 +75,10 @@ public class Actividad {
      * @throws SolicitudExistente si el usuario ya tiene una solicitud para esta actividad.
      */
     public Solicitud crearSolicitud(int nAcompaniantes, Usuario solicitante){
-        if(solicitante.solicitudes.stream().anyMatch(solicitud -> solicitud.getActividad().equals(this))){
+        LocalDate now = LocalDate.now();
+        if (fechaIniInscripcion.isAfter(now) || fechaFinInscripcion.isBefore(now)) {
+            throw new SolicitudFueraPlazo();
+        } else if (solicitante.solicitudes.stream().anyMatch(solicitud -> solicitud.getActividad().equals(this))){
             throw new SolicitudExistente();
         } else {
             Solicitud newSolicitud = new Solicitud(nAcompaniantes, solicitante, this);
@@ -236,6 +240,10 @@ public class Actividad {
 
     public void setFechaCelebracion(LocalDate fechaCelebracion) {
         this.fechaCelebracion = fechaCelebracion;
+    }
+
+    public void setId(long id) {
+        this.id = id;
     }
 
     public LocalDate getFechaIniInscripcion() {
