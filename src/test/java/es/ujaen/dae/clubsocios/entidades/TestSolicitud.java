@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -18,7 +19,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(classes = ClubSocios.class)
-@Transactional
+@ActiveProfiles("test")
 public class TestSolicitud {
 
     @Autowired
@@ -38,7 +39,7 @@ public class TestSolicitud {
 
         // Crear y añadir una actividad
         actividad = new Actividad("titulo", "descripcion", 10, 2021, 10, LocalDate.of(2025, 1, 10),
-                LocalDate.of(2024, 10, 20), LocalDate.of(2024, 10, 29));
+                LocalDate.of(2024, 10, 20), LocalDate.of(2024, 12, 29));
         servicioDirectivos.aniadirActividad(actividad);
 
         // Realizar una solicitud con 2 acompañantes
@@ -47,6 +48,7 @@ public class TestSolicitud {
     }
 
     @Test
+    @DirtiesContext
     public void idValido() {
         Optional<Usuario> userLogin = servicioDirectivos.login("mail@prueba.es", "password");
         Solicitud solicitud = servicioSocios.obtenerSolicitudes(userLogin.get()).get(0);
@@ -54,6 +56,7 @@ public class TestSolicitud {
     }
 
     @Test
+    @DirtiesContext
     public void solicitanteValido() {
         Optional<Usuario> userLogin = servicioDirectivos.login("mail@prueba.es", "password");
         Solicitud solicitud = servicioSocios.obtenerSolicitudes(userLogin.get()).get(0);
@@ -61,6 +64,7 @@ public class TestSolicitud {
     }
 
     @Test
+    @DirtiesContext
     public void nAcompaniantesValido() {
         Optional<Usuario> userLogin = servicioDirectivos.login("mail@prueba.es", "password");
         Solicitud solicitud = servicioSocios.obtenerSolicitudes(userLogin.get()).get(0);
