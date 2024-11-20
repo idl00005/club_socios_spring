@@ -4,9 +4,9 @@ spring:
   mail:
     host: localhost
     port: 25
-    username:
-    password:
+    username: club
+    password: club
     properties:
-      mail.smtp.auth: false
+      mail.smtp.auth: true
       mail.smtp.starttls.enable: false
 
