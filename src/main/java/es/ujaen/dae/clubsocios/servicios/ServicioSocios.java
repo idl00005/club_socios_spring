@@ -4,22 +4,16 @@ import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
-import es.ujaen.dae.clubsocios.excepciones.SolicitudFueraPlazo;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioActividades;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioUsuarios;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,7 +28,7 @@ public class ServicioSocios {
     @Autowired
     RepositorioUsuarios repositorioUsuarios;
     @Autowired
-    private EmailService emailService;
+    private ServicioCorreo servicioCorreo;
 
     /**
      * @brief Realiza una solicitud para una actividad.
@@ -59,7 +53,9 @@ public class ServicioSocios {
         Solicitud solicitud = actividad.crearSolicitud(nAcompaniantes, usuario);
 
         repositorioActividades.guardarSolicitud(solicitud);
-        notificarEstadoSolicitud(usuario);
+
+        // Se notifica al socio el estado de su solicitud
+        servicioCorreo.notificarEstadoSolicitud(usuario);
         return solicitud;
     }
 
@@ -83,7 +79,7 @@ public class ServicioSocios {
      * @return Una lista de objetos Solicitud correspondientes a las solicitudes del usuario.
      */
     public List<Solicitud> obtenerSolicitudes(@NotNull @Valid Usuario u){
-        return repositorioActividades.obtererSolicitudesUsuarioId(u.getEmail());
+        return repositorioActividades.obtenerSolicitudesDeUsuarioId(u.getEmail());
     }
 
     /**
@@ -94,40 +90,5 @@ public class ServicioSocios {
     public void modificarAcompaniantesSolicitud(@NotNull Solicitud s,@PositiveOrZero int n){
         servicioDirectivos.modificarAcompaniantesSolicitudUsuario(s,n);
     }
-
-    /**
-     * @brief Notifica via email el estado de la solicitud
-     * @param socio
-     */
-
-    public void notificarEstadoSolicitud(@NotNull Usuario socio) {
-        if (!obtenerSolicitudes(socio).isEmpty()) {
-            String estado;
-            int calculo;
-            // Obtener la última solicitud
-            Solicitud ultimaSolicitud = obtenerSolicitudes(socio).get(obtenerSolicitudes(socio).size() - 1);
-            System.out.println(ultimaSolicitud.getPlazasConcedidas() + " - " + ultimaSolicitud.getNAcompaniantes());
-            // Determinar el estado según la última solicitud
-            if (ultimaSolicitud.getNAcompaniantes()<=ultimaSolicitud.getPlazasConcedidas()) {
-                estado = "Inscrito";
-            } else{
-                calculo = ultimaSolicitud.getNAcompaniantes()-ultimaSolicitud.getPlazasConcedidas();
-                estado = "En lista de espera" + ", queda(n) " + calculo + " plaza(s) pendiente(s)";
-            }
-
-            // Construir el mensaje después de determinar el estado
-            String mensaje = "Hola, " + socio.getEmail() + ". " +
-                    " " +
-                    "Su última solicitud está en estado: " + estado;
-            String asunto = "Estado de solicitud iniciada";
-
-            System.out.println(asunto);
-            emailService.sendSimpleEmail(socio.getEmail(), asunto, mensaje);
-
-        } else {
-            System.out.println("No hay solicitud");
-        }
-    }
-
 
 }

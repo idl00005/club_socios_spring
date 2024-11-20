@@ -3,13 +3,10 @@ import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
-import es.ujaen.dae.clubsocios.excepciones.PlazasInsuficientes;
 import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioActividades;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioUsuarios;
 import jakarta.validation.constraints.PositiveOrZero;
-import org.springframework.cglib.core.Local;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.transaction.annotation.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -19,7 +16,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.*;
 
 @Validated
@@ -32,7 +28,7 @@ public class ServicioDirectivos {
     @Autowired
     RepositorioUsuarios repositorioUsuarios;
     @Autowired
-    EmailService emailService;
+    ServicioCorreo servicioCorreo;
 
     /**
      * @param usr
@@ -129,7 +125,7 @@ public class ServicioDirectivos {
             Actividad actividad = repositorioActividades.buscarActividadPorId(id).get();
             actividad.revisarSolicitudes();
         }
-        notificarEstadoFinalSolicitudes();
+        servicioCorreo.notificarEstadoFinalSolicitudes();
     }
 
 
@@ -139,49 +135,7 @@ public class ServicioDirectivos {
         solicitud.modnAcompaniantes(n);
     }
 
-    @Transactional
-    public void notificarEstadoFinalSolicitudes() {
-        StringBuilder mensaje = new StringBuilder();
-        String asunto = "Estado Final de Solicitudes";
-        String email = "directivo@mail.es";
-        List<Actividad> actividades = repositorioActividades.obtenerActividades();
-        if (actividades!=null && actividades.size()>=0) {
-            for (Actividad actividad : actividades) {
-                if (actividad.getSolicitudes() != null && actividad.getSolicitudes().size() > 0) {
-                    mensaje.append("\n\n");
-                    mensaje.append("Actividad: ")
-                            .append(actividad.getTitulo())
-                            .append(" con ")
-                            .append(actividad.getPlazasDisponibles())
-                            .append(" plazas disponibles")
-                            .append("\n");
-                    final LocalDate fechaActual = LocalDate.now();
-                    if (actividad.getFechaFinInscripcion().isAfter(fechaActual) || actividad.getFechaFinInscripcion().isEqual(fechaActual)) {
-                        List<Solicitud> solicitudes = actividad.getSolicitudes();
-                        for (Solicitud solicitud : solicitudes) {
-                            mensaje.append("Solicitud: ")
-                                    .append(solicitud.getId())
-                                    .append(" con estado: ");
-                            if (solicitud.getNAcompaniantes() <= solicitud.getPlazasConcedidas()) {
-                                mensaje.append("Inscrito")
-                                        .append("\n");
 
-                            } else {
-                                mensaje.append("En lista de espera con ")
-                                        .append(solicitud.getNAcompaniantes() - solicitud.getPlazasConcedidas())
-                                        .append("plazas pendientes")
-                                        .append("\n");
-                            }
-
-                        }
-                        emailService.sendSimpleEmail(email, asunto, String.valueOf(mensaje));
-                    }
-                }
-            }
-        }else{
-            System.out.println("No hay solicitudes");
-        }
-    }
     @Transactional
     void modFechaFinInscripcionActividad(Actividad actividad, LocalDate fecha) {
         Actividad actividadActualizada = repositorioActividades.actualizarActividad(actividad);

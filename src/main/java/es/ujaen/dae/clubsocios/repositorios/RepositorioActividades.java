@@ -4,7 +4,6 @@ import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
@@ -50,7 +49,7 @@ public class RepositorioActividades {
     }
 
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-    public List<Solicitud> obtererSolicitudesUsuarioId(String usuarioId) {
+    public List<Solicitud> obtenerSolicitudesDeUsuarioId(String usuarioId) {
         return em.createQuery("SELECT s FROM Solicitud s WHERE s.solicitante.id = :usuarioId", Solicitud.class)
                 .setParameter("usuarioId", usuarioId)
                 .getResultList();

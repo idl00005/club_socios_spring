@@ -134,7 +134,7 @@ class TestServicios {
 		// Se comprueba que de esa forma la actividad tiene una plaza menos que antes de realizar la solicitud
 		Actividad actividadActualizada = servicioDirectivos.obtenerActividadPorId(actividadValida.getId()).get();
 		assertThat(actividadActualizada.getPlazasDisponibles()).isEqualTo(plazasIniciales - 1);
-		servicioSocios.notificarEstadoSolicitud(usuarioValido);
+		//servicioSocios.notificarEstadoSolicitud(usuarioValido);
 	}
 	@Test
 	@DirtiesContext
