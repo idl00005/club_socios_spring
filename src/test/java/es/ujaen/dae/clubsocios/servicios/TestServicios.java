@@ -48,7 +48,7 @@ class TestServicios {
 	final Usuario usuarioValido = new Usuario("usuario1", "apellidos1", "usuario1@email.com", "661661661", "usuario1", false, true);
 
 	// Actividad válida como atributo para probar en tests. Se cargará en prepararTest
-	final Actividad actividadValida = new Actividad("titulo", "descripcion", 10, 2021, 10, fechaCelebracion, inicioInscripcion, finInscripcion);
+	final Actividad actividadValida = new Actividad("titulo", "descripcion", 10, 2024, 10, fechaCelebracion, inicioInscripcion, finInscripcion);
 
 	// Usuario inválido como atributo para probar en tests
 	final Usuario usuarioInvalido = new Usuario("pepe", "perez", "eMaIlINVALIDO", "6659", "clave", false, true);
@@ -212,7 +212,7 @@ class TestServicios {
 	@DirtiesContext
 	void testObtenerActividades() {
 		// Las actividades se encuentran cargadas (método prepararTest())
-		List<Actividad> actividades = servicioSocios.obtenerActividades();
+		List<Actividad> actividades = servicioSocios.obtenerActividadesTemporada(2024);
 
 		assertThat(actividades).hasSize(2);
 		assertThat(actividades.get(0).getId()).isEqualTo(1);
@@ -224,17 +224,17 @@ class TestServicios {
 	@DirtiesContext
 	void testObtenerActividadConSolicitudes() {
 		// Las actividades se encuentran cargadas (método prepararTest())
-		Actividad actividad = servicioSocios.obtenerActividades().get(0);
+		Actividad actividad = servicioSocios.obtenerActividadesTemporada(2024).get(0);
 
 		// Se le añade una solicitud
 		servicioSocios.realizarSolicitud(usuarioValido, actividad,0);
-		final Actividad act = servicioSocios.obtenerActividades().get(0);
+		final Actividad act = servicioSocios.obtenerActividadesTemporada(2024).get(0);
 
 		// La actividad procedente del listado de actividades debe venir sin solicitudes por eficiencia
 		assertThatThrownBy(() -> act.getSolicitudes()).isInstanceOf(LazyInitializationException.class);
 
 		// Se llama a actividadConSolicitudes(act) para recuperar el objeto con las solicitudes asociadas a él
-		Actividad actividadConSolicitudes = servicioDirectivos.actividadConSolicitudes(act);
+		Actividad actividadConSolicitudes = servicioDirectivos.obtenerActividadPorId(act.getId()).get();
 
 		// Debe contener la solicitud que le hemos asociado anteriormente
 		assertThat(actividadConSolicitudes.getSolicitudes()).hasSize(1);

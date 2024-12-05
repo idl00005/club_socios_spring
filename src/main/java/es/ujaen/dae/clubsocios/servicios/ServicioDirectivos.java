@@ -62,14 +62,6 @@ public class ServicioDirectivos {
         return actividad;
     }
 
-    @Transactional
-    public Actividad actividadConSolicitudes(Actividad actividad) {
-        actividad = repositorioActividades.actualizarActividad(actividad);
-        // Operación que accede a las solicitudes para que se carguen
-        actividad.getSolicitudes().size();
-        return actividad;
-    }
-
 
     /**
      * @param email
@@ -102,11 +94,8 @@ public class ServicioDirectivos {
      */
     @Transactional
     public void revisarSolicitudes(@Valid @NotNull Actividad actividad) {
-        Optional<Actividad> act = repositorioActividades.buscarActividadPorId(actividad.getId());
-        if (act.isEmpty()) {
-            throw new ActividadInvalida();
-        }
-        actividad = act.get();
+        actividad = repositorioActividades.buscarActividadPorId(actividad.getId()).orElseThrow(ActividadInvalida::new);
+
         actividad.revisarSolicitudes();
     }
 

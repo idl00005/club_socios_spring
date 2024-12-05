@@ -56,8 +56,9 @@ public class RepositorioActividades {
     }
 
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-    public List<Actividad> obtenerActividades(){
-        return em.createQuery("SELECT a FROM Actividad a",Actividad.class)
+    public List<Actividad> obtenerActividadesTemporada( int temporada){
+        return em.createQuery("SELECT a FROM Actividad a WHERE a.temporada = :temporada",Actividad.class)
+                .setParameter("temporada", temporada)
                 .getResultList();
     }
 

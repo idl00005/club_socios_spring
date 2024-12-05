@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
-import java.util.Optional;
 
 @Validated
 @Service
@@ -40,12 +39,8 @@ public class ServicioSocios {
     @Transactional
     public Solicitud realizarSolicitud(@NotNull @Valid Usuario usuario, @NotNull @Valid Actividad actividad, @PositiveOrZero int nAcompaniantes){
         // Se asegura funcionamiento con entidades desconectadas
-        Optional<Actividad> act = repositorioActividades.buscarActividadPorId(actividad.getId());
-        if (act.isEmpty()) {
-            throw new ActividadInvalida();
-        }
+        actividad = repositorioActividades.buscarActividadPorId(actividad.getId()).orElseThrow(ActividadInvalida::new);
 
-        actividad = act.get();
         usuario = repositorioUsuarios.actualizar(usuario);
 
         // actividad.crearSolicitud se encarga de comprobar las plazas dispobibles y la cuota pagada para
@@ -68,9 +63,10 @@ public class ServicioSocios {
      * en ServicioDirectivos
      * @return Una lista de objetos Actividad
      */
-    public List<Actividad> obtenerActividades(){
-        return repositorioActividades.obtenerActividades();
+    public List<Actividad> obtenerActividadesTemporada(int temporada){
+        return repositorioActividades.obtenerActividadesTemporada(temporada);
     }
+
 
 
     /**
