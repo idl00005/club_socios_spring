@@ -7,7 +7,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication(scanBasePackages = {
 		"es.ujaen.dae.clubsocios.servicios",
-		"es.ujaen.dae.clubsocios.repositorios"})
+		"es.ujaen.dae.clubsocios.repositorios",
+		"es.ujaen.dae.clubsocios.rest"})
 @EntityScan(basePackages = "es.ujaen.dae.clubsocios.entidades")
 @EnableScheduling
 public class ClubSocios {

@@ -100,6 +100,47 @@ public class Usuario {
         return solicitudes;
     }
 
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public String getApellidos() {
+        return apellidos;
+    }
+
+    public void setApellidos(String apellidos) {
+        this.apellidos = apellidos;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getTelefono() {
+        return telefono;
+    }
+
+    public void setTelefono(String telefono) {
+        this.telefono = telefono;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public void setRol(boolean rol) {
+        this.rol = rol;
+    }
+
+    public void setCuotaPagada(boolean cuotaPagada) {
+        this.cuotaPagada = cuotaPagada;
+    }
+
     public void eliminarSolicitud(Solicitud solicitud){
         solicitudes.remove(solicitud);
     }

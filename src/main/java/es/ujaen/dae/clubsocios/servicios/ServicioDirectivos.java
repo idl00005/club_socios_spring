@@ -73,6 +73,10 @@ public class ServicioDirectivos {
         return repositorioUsuarios.buscar(email).filter(usuario -> usuario.getPassword().equals(clave));
     }
 
+    public Optional<Usuario> buscarUsuario(String email) {
+        return repositorioUsuarios.buscar(email);
+    }
+
     /**
      * @param solicitud     Solicitud a la que se le van a conceder un número de plazas.
      * @param cuantasPlazas Número de plazas que se van a conceder a la solicitud
