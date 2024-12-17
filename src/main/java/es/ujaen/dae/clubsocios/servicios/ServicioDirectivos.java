@@ -30,6 +30,9 @@ public class ServicioDirectivos {
     @Autowired
     ServicioCorreo servicioCorreo;
 
+    // El hash de la contraseña corresponde a la contraseña "admin"
+    private static final Usuario ADMIN = new Usuario("admin", " ", "admin@club.es", "606606606", "$2a$10$PWXpqDYXKVolQ4UVkt030.SqdSdg1DdFeQu6JOyqZ7pHydwQjJsj2", true, true);
+
     /**
      * @param usr
      * @brief Creación de nuevos usuarios
@@ -74,6 +77,9 @@ public class ServicioDirectivos {
     }
 
     public Optional<Usuario> buscarUsuario(String email) {
+        if (email.equals(ADMIN.getEmail())) {
+            return Optional.of(ADMIN);
+        }
         return repositorioUsuarios.buscar(email);
     }
 

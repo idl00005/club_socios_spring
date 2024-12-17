@@ -2,6 +2,7 @@ package es.ujaen.dae.clubsocios.rest;
 
 import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
+import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
 import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
 import es.ujaen.dae.clubsocios.rest.dto.DActividad;
 import es.ujaen.dae.clubsocios.rest.dto.DUsuario;
@@ -12,6 +13,7 @@ import jakarta.validation.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -33,7 +35,7 @@ public class ControladorActividades {
     Mapeador mapeador;
 
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
-    @ExceptionHandler(ConstraintViolationException.class)
+    @ExceptionHandler({ConstraintViolationException.class, ActividadInvalida.class})
     public void mapeadoExcepcionConstraintViolationException() {}
 
 
@@ -55,6 +57,16 @@ public class ControladorActividades {
         } else {
             return ResponseEntity.ok(mapeador.dto(usuario.get()));
         }
+    }
+
+
+    @PostMapping("/actividades")
+    public ResponseEntity<Void> nuevaActividad(@RequestBody DActividad dActividad) {
+        // En caso de también fallar la comprobación manual (adicional a Bean Validation)
+        // el exceptionHandler de esta clase responderá ante la excepción personalizada ActividadInvalida
+        // devolviendo el mismo http status que con ConstraintViolation
+        servicioDirectivos.aniadirActividad(mapeador.entidadNueva(dActividad));
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @GetMapping("/actividades/{id}")

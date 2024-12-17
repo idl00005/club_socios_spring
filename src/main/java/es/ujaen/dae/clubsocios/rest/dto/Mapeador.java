@@ -5,12 +5,19 @@ import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioUsuarios;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-//import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
 public class Mapeador {
     @Autowired
     RepositorioUsuarios repositorioUsuarios;
+
+    @Autowired
+    PasswordEncoder codificador;
+
+
+
+    // --- Usuario ---
 
     public DUsuario dto(Usuario usuario) {
         return new DUsuario(
@@ -23,21 +30,21 @@ public class Mapeador {
                     usuario.isCuotaPagada()
                 );
     }
-
-
     public Usuario entidad(DUsuario dUsuario) {
         return new Usuario(
                 dUsuario.nombre(), dUsuario.apellidos(), dUsuario.email(), dUsuario.telefono(), dUsuario.password(), dUsuario.rol(), dUsuario.cuotaPagada()
         );
     }
-
     public Usuario entidadNueva(DUsuario dUsuario) {
         return new Usuario(
-                dUsuario.nombre(), dUsuario.apellidos(), dUsuario.email(), dUsuario.telefono(), "sdgdsfg", dUsuario.rol(), dUsuario.cuotaPagada()
+                dUsuario.nombre(), dUsuario.apellidos(), dUsuario.email(), dUsuario.telefono(), codificador.encode(dUsuario.password()), dUsuario.rol(), dUsuario.cuotaPagada()
         );
     }
 
 
+
+
+    // --- Actividad ---
 
     public DActividad dto(Actividad actividad) {
         return new DActividad(
@@ -52,4 +59,31 @@ public class Mapeador {
                 actividad.getFechaFinInscripcion()
                 );
     }
+
+    public Actividad entidad(DActividad dActividad) {
+        return new Actividad(
+                dActividad.id(),
+                dActividad.titulo(),
+                dActividad.descripcion(),
+                dActividad.precio(),
+                dActividad.temporada(),
+                dActividad.plazasDisponibles(),
+                dActividad.fechaCelebracion(),
+                dActividad.fechaIniInscripcion(),
+                dActividad.fechaFinInscripcion()
+        );
+    }
+    public Actividad entidadNueva(DActividad dActividad) {
+        return new Actividad(
+                dActividad.titulo(),
+                dActividad.descripcion(),
+                dActividad.precio(),
+                dActividad.temporada(),
+                dActividad.plazasDisponibles(),
+                dActividad.fechaCelebracion(),
+                dActividad.fechaIniInscripcion(),
+                dActividad.fechaFinInscripcion()
+        );
+    }
+
 }

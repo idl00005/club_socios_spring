@@ -61,6 +61,18 @@ public class Actividad {
         this.solicitudes = new ArrayList<>();
     }
 
+    public Actividad(long id, String titulo, String descripcion, int precio, int temporada, int plazasDisponibles, LocalDate fechaCelebracion, LocalDate fechaIniInscripcion, LocalDate fechaFinInscripcion) {
+        this.id = id;
+        this.titulo = titulo;
+        this.descripcion = descripcion;
+        this.precio = precio;
+        this.temporada = temporada;
+        this.plazasDisponibles = plazasDisponibles;
+        this.fechaCelebracion = fechaCelebracion;
+        this.fechaIniInscripcion = fechaIniInscripcion;
+        this.fechaFinInscripcion = fechaFinInscripcion;
+    }
+
     public Actividad() {
         // Constructor vacío requerido por JPA
     }
