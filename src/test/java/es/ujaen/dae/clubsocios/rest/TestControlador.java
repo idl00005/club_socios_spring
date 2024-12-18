@@ -100,14 +100,30 @@ public class TestControlador {
     @DirtiesContext
     public void testObtenerSocio() {
         DUsuario usuario = new DUsuario("usu1", "usu1", "test@test.test", "656656656", "password", false, true);
+        DUsuario usuario2 = new DUsuario("usu2", "usu2", "test2@test.test", "646456156", "password", false, true);
         ResponseEntity<Void> respuesta = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
                 .postForEntity("/usuarios", usuario, Void.class);
+        assertThat(respuesta.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+
+        respuesta = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
+                .postForEntity("/usuarios", usuario2, Void.class);
         assertThat(respuesta.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
         ResponseEntity<DUsuario> respuestaUsuario = restTemplate.withBasicAuth(usuario.email(), usuario.password())
                 .getForEntity("/usuarios/{email}", DUsuario.class, usuario.email());
         assertThat(respuestaUsuario.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(respuestaUsuario.getBody().email()).isEqualTo(usuario.email());
+
+        // Un usuario no debe poder acceder a los detalles de otro usuario
+        respuestaUsuario = restTemplate.withBasicAuth(usuario.email(), usuario.password())
+                .getForEntity("/usuarios/{email}", DUsuario.class, usuario2.email());
+        assertThat(respuestaUsuario.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+
+        // Un directivo debe poder acceder a los detalles de cualquier usuario
+        respuestaUsuario = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
+                .getForEntity("/usuarios/{email}", DUsuario.class, usuario2.email());
+        assertThat(respuestaUsuario.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(respuestaUsuario.getBody().email()).isEqualTo(usuario2.email());
     }
 
 
