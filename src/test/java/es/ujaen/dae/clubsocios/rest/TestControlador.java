@@ -1,4 +1,7 @@
 package es.ujaen.dae.clubsocios.rest;
+import es.ujaen.dae.clubsocios.entidades.Actividad;
+import es.ujaen.dae.clubsocios.entidades.Solicitud;
+import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.rest.dto.*;
 import jakarta.annotation.PostConstruct;
 import org.junit.jupiter.api.Test;
@@ -12,6 +15,7 @@ import org.springframework.test.context.ActiveProfiles;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -259,8 +263,8 @@ public class TestControlador {
     @Test
     @DirtiesContext
     void testAprobarSolicitud() {
-        // Regitramos un usuario administrador
-        DUsuario usuario = new DUsuario("usu1", "usu1", "test@test.test", "656656656", "password", true, true);
+        // Regitramos un usuario
+        DUsuario usuario = new DUsuario("usu1", "usu1", "test@test.test", "656656656", "password", false, true);
         ResponseEntity<Void> respuestaUsuario = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
                 .postForEntity("/usuarios", usuario, Void.class);
         assertThat(respuestaUsuario.getStatusCode()).isEqualTo(HttpStatus.CREATED);
@@ -286,12 +290,12 @@ public class TestControlador {
 
         // El administrador aprueba su solicitud
         DPlazasConcedidas plazasConcedidas = new DPlazasConcedidas(9);
-        ResponseEntity<Void> respuestaAprobarSolicitud = restTemplate.withBasicAuth(usuario.email(), usuario.password())
+        ResponseEntity<Void> respuestaAprobarSolicitud = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
                 .exchange("/solicitudes/{id}/plazas_concedidas", HttpMethod.PUT, new HttpEntity<>(plazasConcedidas), Void.class, respuestaSolicitud.getBody().id());
         assertThat(respuestaAprobarSolicitud.getStatusCode()).isEqualTo(HttpStatus.OK);
 
         // Al no quedar plazas disponibles, se obtiene un conflicto al intentar aprobar la solicitud
-        ResponseEntity<Void> respuestaAprobarSolicitudSinPlazas = restTemplate.withBasicAuth(usuario.email(), usuario.password())
+        ResponseEntity<Void> respuestaAprobarSolicitudSinPlazas = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
                 .exchange("/solicitudes/{id}/plazas_concedidas", HttpMethod.PUT, new HttpEntity<>(plazasConcedidas), Void.class, respuestaSolicitud.getBody().id());
         assertThat(respuestaAprobarSolicitudSinPlazas.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
 
@@ -307,18 +311,37 @@ public class TestControlador {
     @Test
     @DirtiesContext
     void testRevisarSolicitudes() {
-        // Regitramos un usuario administrador
-        DUsuario usuario = new DUsuario("usu1", "usu1", "test@test.test", "656656656", "password", true, true);
-        ResponseEntity<Void> respuestaUsuario = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
-                .postForEntity("/usuarios", usuario, Void.class);
-        assertThat(respuestaUsuario.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        DUsuario u1CuotaPagada = new DUsuario("u1", "ap1", "u1@mail.com", "661661661", "password", false, true);
+        DUsuario u2CuotaPagada = new DUsuario("u2", "ap2", "u2@mail.com", "662662662", "password", false, true);
+        DUsuario u3CuotaPagada = new DUsuario("u3", "ap3", "u3@mail.com", "663663663", "password", false, true);
+        DUsuario u4CuotaNoPagada = new DUsuario("u4", "ap4", "u4@mail.com", "664664664", "password", false, false);
+        DUsuario u5CuotaNoPagada = new DUsuario("u5", "ap5", "u5@mail.com", "665665665", "password", false, false);
+
+        ResponseEntity<Void> respuestaUsuario1 = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
+                .postForEntity("/usuarios", u1CuotaPagada, Void.class);
+        ResponseEntity<Void> respuestaUsuario2 = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
+                .postForEntity("/usuarios", u2CuotaPagada, Void.class);
+        ResponseEntity<Void> respuestaUsuario3 = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
+                .postForEntity("/usuarios", u3CuotaPagada, Void.class);
+        ResponseEntity<Void> respuestaUsuario4 = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
+                .postForEntity("/usuarios", u4CuotaNoPagada, Void.class);
+        ResponseEntity<Void> respuestaUsuario5 = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
+                .postForEntity("/usuarios", u5CuotaNoPagada, Void.class);
+
+        assertThat(respuestaUsuario1.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(respuestaUsuario2.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(respuestaUsuario3.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(respuestaUsuario4.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(respuestaUsuario5.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+
+
 
         // Creamos una actividad
         LocalDate fechaCelebracion = LocalDate.of(2026, 1, 10);
         LocalDate inicioInscripcion = LocalDate.of(2024, 10, 20);
         LocalDate finInscripcion = LocalDate.of(2025, 12, 20);
         DActividad actividad = new DActividad(0, "actividad1", "descripcion", 13, 2024,
-                10, fechaCelebracion, inicioInscripcion, finInscripcion);
+                15, fechaCelebracion, inicioInscripcion, finInscripcion);
         ResponseEntity<Void> respuestaActividad = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
                 .postForEntity("/actividades", actividad, Void.class);
         assertThat(respuestaActividad.getStatusCode()).isEqualTo(HttpStatus.CREATED);
@@ -326,22 +349,60 @@ public class TestControlador {
         ResponseEntity<DActividad> actividadObtenida = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
                 .getForEntity("/actividades/{id}", DActividad.class, 1);
         assertThat(actividadObtenida.getStatusCode()).isEqualTo(HttpStatus.OK);
-        //Creamos una solicitud válida y comprobamos que se crea correctamente
-        DSolicitud solicitudValida = new DSolicitud(0, 20, inicioInscripcion.atStartOfDay(), 0,usuario.email(), actividadObtenida.getBody().id());
-        ResponseEntity<DSolicitud> respuestaSolicitud = restTemplate.withBasicAuth(usuario.email(), usuario.password())
-                .postForEntity("/solicitudes",solicitudValida, DSolicitud.class);
-        assertThat(respuestaSolicitud.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
-        ResponseEntity<Void> respuestaRevisarSolicitudes = restTemplate.withBasicAuth(usuario.email(), usuario.password())
+
+        //Creamos una solicitud válida y comprobamos que se crea correctamente
+        DSolicitud solicitud1 = new DSolicitud(0, 1, inicioInscripcion.atStartOfDay(), 0,u1CuotaPagada.email(), actividadObtenida.getBody().id());
+        DSolicitud solicitud2 = new DSolicitud(0, 5, inicioInscripcion.atStartOfDay(), 0,u2CuotaPagada.email(), actividadObtenida.getBody().id());
+        DSolicitud solicitud3 = new DSolicitud(0, 2, inicioInscripcion.atStartOfDay(), 0,u3CuotaPagada.email(), actividadObtenida.getBody().id());
+        DSolicitud solicitud4 = new DSolicitud(0, 6, inicioInscripcion.atStartOfDay(), 0,u4CuotaNoPagada.email(), actividadObtenida.getBody().id());
+        DSolicitud solicitud5 = new DSolicitud(0, 3, inicioInscripcion.atStartOfDay(), 0,u5CuotaNoPagada.email(), actividadObtenida.getBody().id());
+
+        ResponseEntity<DSolicitud> respuestaSolicitud1 = restTemplate.withBasicAuth(u1CuotaPagada.email(), u1CuotaPagada.password())
+                .postForEntity("/solicitudes",solicitud1, DSolicitud.class);
+        ResponseEntity<DSolicitud> respuestaSolicitud2 = restTemplate.withBasicAuth(u1CuotaPagada.email(), u2CuotaPagada.password())
+                .postForEntity("/solicitudes",solicitud2, DSolicitud.class);
+        ResponseEntity<DSolicitud> respuestaSolicitud3 = restTemplate.withBasicAuth(u1CuotaPagada.email(), u3CuotaPagada.password())
+                .postForEntity("/solicitudes",solicitud3, DSolicitud.class);
+        ResponseEntity<DSolicitud> respuestaSolicitud4 = restTemplate.withBasicAuth(u1CuotaPagada.email(), u4CuotaNoPagada.password())
+                .postForEntity("/solicitudes",solicitud4, DSolicitud.class);
+        ResponseEntity<DSolicitud> respuestaSolicitud5 = restTemplate.withBasicAuth(u1CuotaPagada.email(), u5CuotaNoPagada.password())
+                .postForEntity("/solicitudes",solicitud5, DSolicitud.class);
+
+        assertThat(respuestaSolicitud1.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(respuestaSolicitud2.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(respuestaSolicitud3.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(respuestaSolicitud4.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(respuestaSolicitud5.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+
+        // El administrador revisa las solicitudes automaticamente
+        ResponseEntity<Void> respuestaRevisarSolicitudes = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
                 .exchange("/actividades/{id}/solicitudes", HttpMethod.PUT, null, Void.class, actividadObtenida.getBody().id());
         assertThat(respuestaRevisarSolicitudes.getStatusCode()).isEqualTo(HttpStatus.OK);
 
         // Obtenemos la solicitud
-        ResponseEntity<DSolicitud[]> solicitudesObtenidasUsuario = restTemplate.withBasicAuth(usuario.email(), usuario.password())
-                .getForEntity("/usuarios/{email}/solicitudes", DSolicitud[].class, usuario.email());
-        assertThat(solicitudesObtenidasUsuario.getStatusCode()).isEqualTo(HttpStatus.OK);
+        ResponseEntity<DSolicitud[]> solicitudesObtenidasUsuario1 = restTemplate.withBasicAuth(u1CuotaPagada.email(), u1CuotaPagada.password())
+                .getForEntity("/usuarios/{email}/solicitudes", DSolicitud[].class, u1CuotaPagada.email());
+        ResponseEntity<DSolicitud[]> solicitudesObtenidasUsuario2 = restTemplate.withBasicAuth(u2CuotaPagada.email(), u2CuotaPagada.password())
+                .getForEntity("/usuarios/{email}/solicitudes", DSolicitud[].class, u2CuotaPagada.email());
+        ResponseEntity<DSolicitud[]> solicitudesObtenidasUsuario3 = restTemplate.withBasicAuth(u3CuotaPagada.email(), u3CuotaPagada.password())
+                .getForEntity("/usuarios/{email}/solicitudes", DSolicitud[].class, u3CuotaPagada.email());
+        ResponseEntity<DSolicitud[]> solicitudesObtenidasUsuario4 = restTemplate.withBasicAuth(u4CuotaNoPagada.email(), u4CuotaNoPagada.password())
+                .getForEntity("/usuarios/{email}/solicitudes", DSolicitud[].class, u4CuotaNoPagada.email());
+        ResponseEntity<DSolicitud[]> solicitudesObtenidasUsuario5 = restTemplate.withBasicAuth(u5CuotaNoPagada.email(), u5CuotaNoPagada.password())
+                .getForEntity("/usuarios/{email}/solicitudes", DSolicitud[].class, u5CuotaNoPagada.email());
+
+        assertThat(solicitudesObtenidasUsuario1.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(solicitudesObtenidasUsuario2.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(solicitudesObtenidasUsuario3.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(solicitudesObtenidasUsuario4.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(solicitudesObtenidasUsuario5.getStatusCode()).isEqualTo(HttpStatus.OK);
 
         // Comprobamos que se han asignado las plazas correctamente
-        assertThat(solicitudesObtenidasUsuario.getBody()[0].plazasConcedidas()).isEqualTo(10);
+        assertThat(solicitudesObtenidasUsuario1.getBody()[0].plazasConcedidas()).isEqualTo(2);
+        assertThat(solicitudesObtenidasUsuario2.getBody()[0].plazasConcedidas()).isEqualTo(4);
+        assertThat(solicitudesObtenidasUsuario3.getBody()[0].plazasConcedidas()).isEqualTo(3);
+        assertThat(solicitudesObtenidasUsuario4.getBody()[0].plazasConcedidas()).isEqualTo(3);
+        assertThat(solicitudesObtenidasUsuario5.getBody()[0].plazasConcedidas()).isEqualTo(3);
     }
 }

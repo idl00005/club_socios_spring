@@ -45,8 +45,7 @@ public class ServicioSeguridad {
                         .requestMatchers(HttpMethod.PUT, "/club/actividades/{id}/solicitudes").hasRole("DIRECCION")
 
                         //Sólo los socios y directivos (registrados) pueden realizar solicitudes
-                        .requestMatchers(HttpMethod.POST, "/club/solicitudes")
-                        .hasAnyRole("SOCIO","DIRECCION")
+                        .requestMatchers(HttpMethod.POST, "/club/solicitudes").hasRole("SOCIO")
 
                         //Sólo los socios pueden cambiar el numero de acompañantes de las solicitudes
                         .requestMatchers(HttpMethod.PUT, "/club/solicitudes/{id}/num_acompaniantes").hasRole("SOCIO")

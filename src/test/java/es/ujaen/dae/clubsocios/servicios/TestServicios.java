@@ -345,30 +345,4 @@ class TestServicios {
 
 	}
 
-	@Test
-	@DirtiesContext
-	void testRevisarSolicitudesAutomaticamente() {
-		Usuario u1CuotaPagada = new Usuario("u1", "ap1", "u1@mail.com", "661661661", "password", false, true);
-		Usuario u2CuotaPagada = new Usuario("u2", "ap2", "u2@mail.com", "662662662", "password", false, true);
-		Usuario u3CuotaPagada = new Usuario("u3", "ap3", "u3@mail.com", "663663663", "password", false, true);
-		Usuario u4CuotaNoPagada = new Usuario("u4", "ap4", "u4@mail.com", "664664664", "password", false, false);
-		Usuario u5CuotaNoPagada = new Usuario("u5", "ap5", "u5@mail.com", "665665665", "password", false, false);
-		servicioDirectivos.crearNuevoSocio(u1CuotaPagada); servicioDirectivos.crearNuevoSocio(u2CuotaPagada);
-		servicioDirectivos.crearNuevoSocio(u3CuotaPagada); servicioDirectivos.crearNuevoSocio(u4CuotaNoPagada);
-		servicioDirectivos.crearNuevoSocio(u5CuotaNoPagada);
-
-		// Creamos una actividad que tenga como fecha de fin de inscripción el día anterior
-		Actividad actividad = new Actividad("QuincePlazas", "descripcion", 2, 2024, 15, fechaCelebracion, inicioInscripcion, finInscripcion);
-		servicioDirectivos.aniadirActividad(actividad);
-
-
-		Solicitud s1, s2, s3, s4, s5;														// Rondas		Total
-		s1 = servicioSocios.realizarSolicitud(u1CuotaPagada.getEmail(), actividad.getId(), 1); 	// A 1				2
-		s2 = servicioSocios.realizarSolicitud(u2CuotaPagada.getEmail(), actividad.getId(), 5); 	// A 1 1 1			4
-		s3 = servicioSocios.realizarSolicitud(u3CuotaPagada.getEmail(), actividad.getId(), 2); 	// A 1 1			3
-		s4 = servicioSocios.realizarSolicitud(u4CuotaNoPagada.getEmail(), actividad.getId(), 6); // 1 1 1			3
-		s5 = servicioSocios.realizarSolicitud(u5CuotaNoPagada.getEmail(), actividad.getId(), 3); // 1 1 1			3
-
-	}
-
 }

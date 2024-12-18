@@ -12,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -117,14 +116,6 @@ public class ServicioDirectivos {
     public void modificarAcompaniantesSolicitudUsuario(@PositiveOrZero long idSolicitud, @PositiveOrZero int n) {
         Solicitud solicitud = repositorioActividades.obtenerSolicitudPorId(idSolicitud).orElseThrow(SolicitudNoEncontrada::new);
         solicitud.modnAcompaniantes(n);
-    }
-
-
-    // Para ampliar el plazo de solicitud
-    @Transactional
-    void modFechaFinInscripcionActividad(Actividad actividad, LocalDate fecha) {
-        Actividad actividadActualizada = repositorioActividades.actualizarActividad(actividad);
-        actividadActualizada.setFechaFinInscripcion(fecha);
     }
 }
 
