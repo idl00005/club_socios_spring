@@ -1,12 +1,10 @@
 package es.ujaen.dae.clubsocios.rest;
 
 import es.ujaen.dae.clubsocios.entidades.Actividad;
+import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
-import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
-import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
-import es.ujaen.dae.clubsocios.rest.dto.DActividad;
-import es.ujaen.dae.clubsocios.rest.dto.DUsuario;
-import es.ujaen.dae.clubsocios.rest.dto.Mapeador;
+import es.ujaen.dae.clubsocios.excepciones.*;
+import es.ujaen.dae.clubsocios.rest.dto.*;
 import es.ujaen.dae.clubsocios.servicios.ServicioDirectivos;
 import es.ujaen.dae.clubsocios.servicios.ServicioSocios;
 import jakarta.validation.ConstraintViolationException;
@@ -79,11 +77,52 @@ public class ControladorActividades {
         }
     }
 
+    @GetMapping("/actividades/{id}/solicitudes")
+    public ResponseEntity<List<DSolicitud>> obtenerSolicitudesDeActividad(@PathVariable long id) {
+        Optional<Actividad> actividad = servicioDirectivos.obtenerActividadPorId(id);
+        if (actividad.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } else {
+            return ResponseEntity.ok(
+                    actividad.get().getSolicitudes().stream().map(solicitud -> mapeador.dto(solicitud)).toList()
+            );
+        }
+    }
+
 
     @GetMapping("/actividades")
-    public ResponseEntity<List<DActividad>> obtenerActividadPorTemporada(@RequestParam(defaultValue = "2024") int temporada) {
-        List<Actividad> actividades = servicioSocios.obtenerActividadesTemporada(temporada);
+    public ResponseEntity<List<DActividad>> obtenerActividadPorTemporada(@RequestParam(required = false) Integer temporada) {
+        // Valor por defecto si no se especifica, es la temporada actual
+        int temp = (temporada != null) ? temporada : LocalDate.now().getYear();
+        List<Actividad> actividades = servicioSocios.obtenerActividadesTemporada(temp);
         return ResponseEntity.ok(actividades.stream().map(actividad -> mapeador.dto(actividad)).toList());
+    }
+
+
+
+
+    @PostMapping("/solicitudes")
+    public ResponseEntity<Void> nuevaSolicitud(@RequestBody DSolicitud dSolicitud) {
+        try {
+            servicioSocios.realizarSolicitud(mapeador.entidad(dSolicitud.solicitante()), mapeador.entidad(dSolicitud.actividad()), dSolicitud.nAcompaniantes());
+        } catch (ActividadInvalida ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (SolicitudFueraPlazo ex) {
+            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).build();
+        } catch (SolicitudExistente ex) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @PutMapping("/solicitudes/{id}")
+    public ResponseEntity<Void> modificarNAcompaniantes(@PathVariable long id, @RequestBody DNAcompaniantes dnAcompaniantes) {
+        try {
+            servicioSocios.modificarAcompaniantesSolicitud(id, dnAcompaniantes.nAcompaninantes());
+        } catch (SolicitudNoEncontrada ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
 }

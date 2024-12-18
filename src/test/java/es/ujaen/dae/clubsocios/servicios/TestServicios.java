@@ -196,9 +196,9 @@ class TestServicios {
 		servicioSocios.realizarSolicitud(usuarioValido, actividadValida,3);
 
 		Solicitud solicitud = servicioSocios.obtenerSolicitudes(usuarioValido).get(0);
-		assertThatThrownBy( () -> servicioSocios.modificarAcompaniantesSolicitud(solicitud,-5)).isInstanceOf(ConstraintViolationException.class);
+		assertThatThrownBy( () -> servicioSocios.modificarAcompaniantesSolicitud(solicitud.getId(),-5)).isInstanceOf(ConstraintViolationException.class);
 		assertEquals(3,solicitud.getNAcompaniantes());
-		servicioSocios.modificarAcompaniantesSolicitud(solicitud,1);
+		servicioSocios.modificarAcompaniantesSolicitud(solicitud.getId(),1);
 
 		// Recuperamos la solicitud con el valor actualizado
 		Optional<Solicitud> solicitudRecuperada= servicioSocios.obtenerSolicitudes(usuarioValido).stream()

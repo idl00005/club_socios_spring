@@ -1,4 +1,11 @@
 package es.ujaen.dae.clubsocios.rest.dto;
+import java.time.LocalDateTime;
 
-public class DSolicitud {
-}
+public record DSolicitud (
+    long id,
+    int nAcompaniantes,
+    LocalDateTime fechaSolicitud,
+    int plazasConcedidas,
+    DUsuario solicitante,
+    DActividad actividad
+) {}

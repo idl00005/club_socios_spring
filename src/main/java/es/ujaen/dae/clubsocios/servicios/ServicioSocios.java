@@ -83,8 +83,8 @@ public class ServicioSocios {
      * @param s La solicitud cuya cantidad de acompañantes se va a modificar.
      * @param n El número de acompañantes a agregar o quitar.
      */
-    public void modificarAcompaniantesSolicitud(@NotNull Solicitud s,@PositiveOrZero int n){
-        servicioDirectivos.modificarAcompaniantesSolicitudUsuario(s,n);
+    public void modificarAcompaniantesSolicitud(@PositiveOrZero long idSolicitud,@PositiveOrZero int n){
+        servicioDirectivos.modificarAcompaniantesSolicitudUsuario(idSolicitud, n);
     }
 
 }

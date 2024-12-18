@@ -3,6 +3,7 @@ import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
+import es.ujaen.dae.clubsocios.excepciones.SolicitudNoEncontrada;
 import es.ujaen.dae.clubsocios.excepciones.UsuarioYaRegistrado;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioActividades;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioUsuarios;
@@ -129,8 +130,8 @@ public class ServicioDirectivos {
 
 
     @Transactional
-    public void modificarAcompaniantesSolicitudUsuario(@NotNull Solicitud solicitud, @PositiveOrZero int n) {
-        solicitud = repositorioActividades.actualizarSolicitud(solicitud);
+    public void modificarAcompaniantesSolicitudUsuario(@PositiveOrZero long idSolicitud, @PositiveOrZero int n) {
+        Solicitud solicitud = repositorioActividades.obtenerSolicitudPorId(idSolicitud).orElseThrow(SolicitudNoEncontrada::new);
         solicitud.modnAcompaniantes(n);
     }
 

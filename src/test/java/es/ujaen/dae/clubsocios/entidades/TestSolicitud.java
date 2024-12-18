@@ -78,12 +78,12 @@ public class TestSolicitud {
         Solicitud soli = servicioSocios.obtenerSolicitudes(userLogin.get()).get(0);
 
         // Modificar los acompañantes a 3
-        servicioSocios.modificarAcompaniantesSolicitud(soli, 3);
+        servicioSocios.modificarAcompaniantesSolicitud(soli.getId(), 3);
         assertEquals(3, servicioSocios.obtenerSolicitudes(userLogin.get()).get(0).getNAcompaniantes(),
                 "Solicitud nAcompaniantes no tiene el valor esperado");
 
         // Intentar modificar con un valor negativo
-        assertThatThrownBy(() -> servicioSocios.modificarAcompaniantesSolicitud(soli, -50)).isInstanceOf(ConstraintViolationException.class);
+        assertThatThrownBy(() -> servicioSocios.modificarAcompaniantesSolicitud(soli.getId(), -50)).isInstanceOf(ConstraintViolationException.class);
 
         // Comprobar que el número de acompañantes sigue siendo 3
         assertEquals(3, servicioSocios.obtenerSolicitudes(userLogin.get()).get(0).getNAcompaniantes(),

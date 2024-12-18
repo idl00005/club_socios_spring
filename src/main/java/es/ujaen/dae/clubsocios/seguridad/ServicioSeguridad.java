@@ -31,7 +31,17 @@ public class ServicioSeguridad {
                             .access(new WebExpressionAuthorizationManager("hasRole('DIRECCION') or (hasRole('SOCIO') and #email == principal.username)"))
 
                         //Sólo un directivo puede crear una nueva actividad
-                        .requestMatchers(HttpMethod.POST, "/club/actividades/").hasRole("DIRECCION")
+                        .requestMatchers(HttpMethod.POST, "/club/actividades").hasRole("DIRECCION")
+
+                        //Sólo un directivo puede ver las solicitudes de una actividad
+                        .requestMatchers(HttpMethod.POST, "/club/actividades/{id}/solicitudes").hasRole("DIRECCION")
+
+                        //Sólo los socios (registrados) pueden realizar solicitudes
+                        .requestMatchers(HttpMethod.POST, "/club/solicitudes").hasRole("SOCIO")
+
+                        //Sólo los socios pueden cambiar el numero de acompañantes de las solicitudes
+                        .requestMatchers(HttpMethod.PUT, "/club/solicitudes/{id}").hasRole("SOCIO")
+
 
                         //El resto de solicitudes se permiten
                         .requestMatchers("/club/**").permitAll()

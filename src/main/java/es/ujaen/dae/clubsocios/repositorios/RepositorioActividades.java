@@ -55,6 +55,12 @@ public class RepositorioActividades {
                 .getResultList();
     }
 
+    public Optional<Solicitud> obtenerSolicitudPorId(long idSolicitud) {
+        return Optional.ofNullable(
+                em.find(Solicitud.class, idSolicitud)
+        );
+    }
+
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public List<Actividad> obtenerActividadesTemporada( int temporada){
         return em.createQuery("SELECT a FROM Actividad a WHERE a.temporada = :temporada",Actividad.class)

@@ -1,6 +1,7 @@
 package es.ujaen.dae.clubsocios.rest.dto;
 
 import es.ujaen.dae.clubsocios.entidades.Actividad;
+import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioUsuarios;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -84,6 +85,24 @@ public class Mapeador {
                 dActividad.fechaIniInscripcion(),
                 dActividad.fechaFinInscripcion()
         );
+    }
+
+
+
+    // --- Solicitud ---
+    public DSolicitud dto(Solicitud solicitud) {
+        return new DSolicitud(
+                solicitud.getId(),
+                solicitud.getNAcompaniantes(),
+                solicitud.getFechaSolicitud(),
+                solicitud.getPlazasConcedidas(),
+                dto(solicitud.getSolicitante()),
+                dto(solicitud.getActividad())
+        );
+    }
+
+    public Solicitud entidadNueva(DSolicitud dSolicitud) {
+        return new Solicitud(dSolicitud.nAcompaniantes(), entidad(dSolicitud.solicitante()), entidad(dSolicitud.actividad()));
     }
 
 }
