@@ -49,11 +49,12 @@ public class ServicioDirectivos {
      * @param actividad
      * @brief Añadir nuevas actividades
      */
-    public void aniadirActividad(@Valid Actividad actividad) {
+    public Actividad aniadirActividad(@Valid Actividad actividad) {
         if (!actividad.esValida()) {
             throw new ActividadInvalida();
         }
         repositorioActividades.guardarActividad(actividad);
+        return actividad; //Para que devuelva el objeto creado con su id
     }
 
     @Transactional
@@ -77,6 +78,7 @@ public class ServicioDirectivos {
         return repositorioUsuarios.buscar(email).filter(usuario -> usuario.getPassword().equals(clave));
     }
 
+    @Transactional
     public Optional<Usuario> buscarUsuario(String email) {
         if (email.equals(ADMIN.getEmail())) {
             return Optional.of(ADMIN);

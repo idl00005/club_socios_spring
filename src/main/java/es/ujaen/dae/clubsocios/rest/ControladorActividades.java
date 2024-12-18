@@ -57,14 +57,26 @@ public class ControladorActividades {
         }
     }
 
+    @GetMapping("/usuarios/{email}/solicitudes")
+    public ResponseEntity<List<DSolicitud>> obtenerSolicitudesDeUsuario(@PathVariable String email) {
+        Optional<Usuario> usuario = servicioDirectivos.buscarUsuario(email);
+        if (usuario.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } else {
+            List<Solicitud> solicitudes = usuario.get().getSolicitudes();
+            return ResponseEntity.ok(solicitudes.stream().map(solicitud -> mapeador.dto(solicitud)).toList());
+        }
+    }
+
 
     @PostMapping("/actividades")
-    public ResponseEntity<Void> nuevaActividad(@RequestBody DActividad dActividad) {
+    public ResponseEntity<DActividad> nuevaActividad(@RequestBody DActividad dActividad) {
         // En caso de también fallar la comprobación manual (adicional a Bean Validation)
         // el exceptionHandler de esta clase responderá ante la excepción personalizada ActividadInvalida
         // devolviendo el mismo http status que con ConstraintViolation
-        servicioDirectivos.aniadirActividad(mapeador.entidadNueva(dActividad));
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        Actividad actividadCreada = servicioDirectivos.aniadirActividad(mapeador.entidadNueva(dActividad));
+        // Se devuelve la actividad creada para disponer de su id
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapeador.dto(actividadCreada));
     }
 
     @GetMapping("/actividades/{id}")
@@ -114,9 +126,12 @@ public class ControladorActividades {
 
 
     @PostMapping("/solicitudes")
-    public ResponseEntity<Void> nuevaSolicitud(@RequestBody DSolicitud dSolicitud) {
+    public ResponseEntity<DSolicitud> nuevaSolicitud(@RequestBody DSolicitud dSolicitud) {
+        DSolicitud dSolicitudCreada;
         try {
-            servicioSocios.realizarSolicitud(mapeador.entidad(dSolicitud.solicitante()), mapeador.entidad(dSolicitud.actividad()), dSolicitud.nAcompaniantes());
+            // Se devuelve en el cuerpo la solicitud creada para que se pueda saber su id
+            Solicitud solicitud = servicioSocios.realizarSolicitud(dSolicitud.emailUsuario(), dSolicitud.idActividad(), dSolicitud.nAcompaniantes());
+            dSolicitudCreada = mapeador.dto(solicitud);
         } catch (ActividadInvalida ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         } catch (SolicitudFueraPlazo ex) {
@@ -124,13 +139,13 @@ public class ControladorActividades {
         } catch (SolicitudExistente ex) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        return ResponseEntity.status(HttpStatus.CREATED).body(dSolicitudCreada);
     }
 
-    // Se utiliza Patch en lugar de Put al modificar parcialmente los atributos del recurso
-    // También nos sirve para poder independizar las rutas y asignarle permisos adecuados
+
+    // Se separan las rutas con put para aislar los atributos a modificar de la solicitud y así controlar permisos
     // (Socio modifica acompañantes, Directivo modifica plazas concedidas)
-    @PatchMapping("/solicitudes/{id}/num_acompaniantes")
+    @PutMapping("/solicitudes/{id}/num_acompaniantes")
     public ResponseEntity<Void> modificarNAcompaniantes(@PathVariable long id, @RequestBody DNAcompaniantes dnAcompaniantes) {
         try {
             servicioSocios.modificarAcompaniantesSolicitud(id, dnAcompaniantes.nAcompaninantes());
@@ -141,7 +156,7 @@ public class ControladorActividades {
     }
 
 
-    @PatchMapping("/solicitudes/{id}/plazas_concedidas")
+    @PutMapping("/solicitudes/{id}/plazas_concedidas")
     public ResponseEntity<Void> aprobarSolicitud(@PathVariable long id, @RequestBody DPlazasConcedidas dPlazasConcedidas) {
         try {
             servicioDirectivos.aprobarSolicitud(id, dPlazasConcedidas.plazasConcedidas());
@@ -153,15 +168,5 @@ public class ControladorActividades {
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 
-    @GetMapping("/solicitudes/{email}")
-    public ResponseEntity<List<DSolicitud>> obtenerSolicitudesDeUsuario(@PathVariable String email) {
-        Optional<Usuario> usuario = servicioDirectivos.buscarUsuario(email);
-        if (usuario.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        } else {
-            List<Solicitud> solicitudes = usuario.get().getSolicitudes();
-            return ResponseEntity.ok(solicitudes.stream().map(solicitud -> mapeador.dto(solicitud)).toList());
-        }
-    }
 
 }

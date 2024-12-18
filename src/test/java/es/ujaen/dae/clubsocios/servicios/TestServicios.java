@@ -117,7 +117,7 @@ class TestServicios {
 	@DirtiesContext
 	void testRealizarSolicitudInvalida() {
 		// Comprueba un usuario valido, actividad valida pero número de acompañantes invalidos
-		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuarioValido, actividadValida,-1)).isInstanceOf(ConstraintViolationException.class);
+		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuarioValido.getEmail(), actividadValida.getId(),-1)).isInstanceOf(ConstraintViolationException.class);
 	}
 
 
@@ -126,7 +126,7 @@ class TestServicios {
 	void testRealizarSolicitud() {
 		int plazasIniciales = actividadValida.getPlazasDisponibles();
 
-		Solicitud solicitudRealizada = servicioSocios.realizarSolicitud(usuarioValido, actividadValida, 2);
+		Solicitud solicitudRealizada = servicioSocios.realizarSolicitud(usuarioValido.getEmail(), actividadValida.getId(), 2);
 
 		// Al tener el socio la cuota pagada y la actividad plazas disponibles, la solicitud debe tener una plaza asignada para él
 		assertThat(solicitudRealizada.getPlazasConcedidas()).isEqualTo(1);
@@ -142,7 +142,7 @@ class TestServicios {
 		Actividad actividadFueraPlazo = new Actividad("fueraPlazo", "fueraPlazo", 2, 2024, 0, fechaCelebracion, LocalDate.of(2024, 1, 1), LocalDate.of(2024, 1, 2));
 		servicioDirectivos.aniadirActividad(actividadFueraPlazo);
 
-		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuarioValido, actividadFueraPlazo, 0))
+		assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuarioValido.getEmail(), actividadFueraPlazo.getId(), 0))
 				.isInstanceOf(SolicitudFueraPlazo.class);
 	}
 
@@ -156,7 +156,7 @@ class TestServicios {
 		Usuario socioSinCuotaPagada = new Usuario("socio99", "apellidos", "email@moroso.com", "623123123", "password", false, false);
 		servicioDirectivos.crearNuevoSocio(socioSinCuotaPagada);
 
-		Solicitud solicitudRealizada = servicioSocios.realizarSolicitud(socioSinCuotaPagada, actividadValida, 3);
+		Solicitud solicitudRealizada = servicioSocios.realizarSolicitud(socioSinCuotaPagada.getEmail(), actividadValida.getId(), 3);
 
 		// Al no tener el socio la cuota pagada, aún habiendo plazas disponibles, la solicitud no debe tener asignada plaza para él
 		assertThat(solicitudRealizada.getPlazasConcedidas()).isEqualTo(0);
@@ -172,7 +172,7 @@ class TestServicios {
 		Actividad actividadSinPlazas = new Actividad("sinplazas", "sinplazas", 2, 2024, 0, fechaCelebracion, inicioInscripcion, finInscripcion);
 		servicioDirectivos.aniadirActividad(actividadSinPlazas);
 
-		Solicitud solicitudRealizada = servicioSocios.realizarSolicitud(usuarioValido, actividadSinPlazas, 2);
+		Solicitud solicitudRealizada = servicioSocios.realizarSolicitud(usuarioValido.getEmail(), actividadSinPlazas.getId(), 2);
 
 		// El socio tiene la cuota pagada pero la actividad no tiene plazas disponibles -> La solicitud no debe tener plaza concedida
 		assertThat(solicitudRealizada.getPlazasConcedidas()).isEqualTo(0);
@@ -186,14 +186,14 @@ class TestServicios {
 	@DirtiesContext
 	void testObtenerSolicitudes() {
 		assertEquals(0, servicioSocios.obtenerSolicitudes(usuarioValido).size());
-		servicioSocios.realizarSolicitud(usuarioValido, actividadValida,0);
+		servicioSocios.realizarSolicitud(usuarioValido.getEmail(), actividadValida.getId(),0);
 		assertEquals(1, servicioSocios.obtenerSolicitudes(usuarioValido).size());
 	}
 
 	@Test
 	@DirtiesContext
 	void testModificarAcompaniantesSolicitud() {
-		servicioSocios.realizarSolicitud(usuarioValido, actividadValida,3);
+		servicioSocios.realizarSolicitud(usuarioValido.getEmail(), actividadValida.getId(),3);
 
 		Solicitud solicitud = servicioSocios.obtenerSolicitudes(usuarioValido).get(0);
 		assertThatThrownBy( () -> servicioSocios.modificarAcompaniantesSolicitud(solicitud.getId(),-5)).isInstanceOf(ConstraintViolationException.class);
@@ -227,7 +227,7 @@ class TestServicios {
 		Actividad actividad = servicioSocios.obtenerActividadesTemporada(2024).get(0);
 
 		// Se le añade una solicitud
-		servicioSocios.realizarSolicitud(usuarioValido, actividad,0);
+		servicioSocios.realizarSolicitud(usuarioValido.getEmail(), actividad.getId(),0);
 		final Actividad act = servicioSocios.obtenerActividadesTemporada(2024).get(0);
 
 		// La actividad procedente del listado de actividades debe venir sin solicitudes por eficiencia
@@ -244,7 +244,7 @@ class TestServicios {
 	@Test
 	@DirtiesContext
 	void testObtenerActividadPorId() {
-		servicioSocios.realizarSolicitud(usuarioValido, actividadValida, 2);
+		servicioSocios.realizarSolicitud(usuarioValido.getEmail(), actividadValida.getId(), 2);
 		Actividad actividad = servicioDirectivos.obtenerActividadPorId(actividadValida.getId()).get();
 
 		// Se debe devolver la actividad
@@ -261,7 +261,7 @@ class TestServicios {
 		int plazasIniciales = actividadValida.getPlazasDisponibles();
 
 		// A tener el cuenta: quedan plazas libres y el socio tiene cuota pagada => Se le asigna automáticamente una plaza
-		Solicitud solicitud = servicioSocios.realizarSolicitud(usuarioValido, actividadValida, 3);
+		Solicitud solicitud = servicioSocios.realizarSolicitud(usuarioValido.getEmail(), actividadValida.getId(), 3);
 		// Se aprueban 2 plazas adicionales
 		servicioDirectivos.aprobarSolicitud(solicitud.getId(), 2);
 
@@ -283,7 +283,7 @@ class TestServicios {
 		Actividad actividadSinPlazas = new Actividad("sinplazas", "sinplazas", 2, 2024, 0, fechaCelebracion, inicioInscripcion, finInscripcion);
 		servicioDirectivos.aniadirActividad(actividadSinPlazas);
 
-		Solicitud solicitud = servicioSocios.realizarSolicitud(usuarioValido, actividadSinPlazas, 2);
+		Solicitud solicitud = servicioSocios.realizarSolicitud(usuarioValido.getEmail(), actividadSinPlazas.getId(), 2);
 
 		// Se intenta aprobar solicitud
 		assertThatThrownBy(() -> servicioDirectivos.aprobarSolicitud(solicitud.getId(), 2))
@@ -318,11 +318,11 @@ class TestServicios {
 
 
 		Solicitud s1, s2, s3, s4, s5;														// Rondas		Total
-		s1 = servicioSocios.realizarSolicitud(u1CuotaPagada, actividad, 1); 	// A 1				2
-		s2 = servicioSocios.realizarSolicitud(u2CuotaPagada, actividad, 5); 	// A 1 1 1			4
-		s3 = servicioSocios.realizarSolicitud(u3CuotaPagada, actividad, 2); 	// A 1 1			3
-		s4 = servicioSocios.realizarSolicitud(u4CuotaNoPagada, actividad, 6); // 1 1 1			3
-		s5 = servicioSocios.realizarSolicitud(u5CuotaNoPagada, actividad, 3); // 1 1 1			3
+		s1 = servicioSocios.realizarSolicitud(u1CuotaPagada.getEmail(), actividad.getId(), 1); 	// A 1				2
+		s2 = servicioSocios.realizarSolicitud(u2CuotaPagada.getEmail(), actividad.getId(), 5); 	// A 1 1 1			4
+		s3 = servicioSocios.realizarSolicitud(u3CuotaPagada.getEmail(), actividad.getId(), 2); 	// A 1 1			3
+		s4 = servicioSocios.realizarSolicitud(u4CuotaNoPagada.getEmail(), actividad.getId(), 6); // 1 1 1			3
+		s5 = servicioSocios.realizarSolicitud(u5CuotaNoPagada.getEmail(), actividad.getId(), 3); // 1 1 1			3
 
 
 		// Primero se asigna a miembros corrientes al pago que se quedaron fuera por no haber plazas en ese momento.
@@ -363,11 +363,11 @@ class TestServicios {
 
 
 		Solicitud s1, s2, s3, s4, s5;														// Rondas		Total
-		s1 = servicioSocios.realizarSolicitud(u1CuotaPagada, actividad, 1); 	// A 1				2
-		s2 = servicioSocios.realizarSolicitud(u2CuotaPagada, actividad, 5); 	// A 1 1 1			4
-		s3 = servicioSocios.realizarSolicitud(u3CuotaPagada, actividad, 2); 	// A 1 1			3
-		s4 = servicioSocios.realizarSolicitud(u4CuotaNoPagada, actividad, 6); // 1 1 1			3
-		s5 = servicioSocios.realizarSolicitud(u5CuotaNoPagada, actividad, 3); // 1 1 1			3
+		s1 = servicioSocios.realizarSolicitud(u1CuotaPagada.getEmail(), actividad.getId(), 1); 	// A 1				2
+		s2 = servicioSocios.realizarSolicitud(u2CuotaPagada.getEmail(), actividad.getId(), 5); 	// A 1 1 1			4
+		s3 = servicioSocios.realizarSolicitud(u3CuotaPagada.getEmail(), actividad.getId(), 2); 	// A 1 1			3
+		s4 = servicioSocios.realizarSolicitud(u4CuotaNoPagada.getEmail(), actividad.getId(), 6); // 1 1 1			3
+		s5 = servicioSocios.realizarSolicitud(u5CuotaNoPagada.getEmail(), actividad.getId(), 3); // 1 1 1			3
 
 	}
 

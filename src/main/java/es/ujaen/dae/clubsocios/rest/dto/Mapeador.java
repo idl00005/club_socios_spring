@@ -3,6 +3,9 @@ package es.ujaen.dae.clubsocios.rest.dto;
 import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
+import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
+import es.ujaen.dae.clubsocios.excepciones.UsuarioInexistente;
+import es.ujaen.dae.clubsocios.repositorios.RepositorioActividades;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioUsuarios;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -12,6 +15,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 public class Mapeador {
     @Autowired
     RepositorioUsuarios repositorioUsuarios;
+
+    @Autowired
+    RepositorioActividades repositorioActividades;
 
     @Autowired
     PasswordEncoder codificador;
@@ -96,13 +102,21 @@ public class Mapeador {
                 solicitud.getNAcompaniantes(),
                 solicitud.getFechaSolicitud(),
                 solicitud.getPlazasConcedidas(),
-                dto(solicitud.getSolicitante()),
-                dto(solicitud.getActividad())
+                solicitud.getSolicitante().getEmail(),
+                solicitud.getActividad().getId()
         );
     }
 
+    public Solicitud entidad(DSolicitud dSolicitud) {
+        Usuario solicitante = repositorioUsuarios.buscar(dSolicitud.emailUsuario()).orElseThrow(UsuarioInexistente::new);
+        Actividad actividad = repositorioActividades.buscarActividadPorId(dSolicitud.idActividad()).orElseThrow(ActividadInvalida::new);
+        return new Solicitud(dSolicitud.id(), dSolicitud.nAcompaniantes(), dSolicitud.fechaSolicitud(), dSolicitud.plazasConcedidas(), solicitante, actividad);
+    }
+
     public Solicitud entidadNueva(DSolicitud dSolicitud) {
-        return new Solicitud(dSolicitud.nAcompaniantes(), entidad(dSolicitud.solicitante()), entidad(dSolicitud.actividad()));
+        Usuario solicitante = repositorioUsuarios.buscar(dSolicitud.emailUsuario()).orElseThrow(UsuarioInexistente::new);
+        Actividad actividad = repositorioActividades.buscarActividadPorId(dSolicitud.idActividad()).orElseThrow(ActividadInvalida::new);
+        return new Solicitud(dSolicitud.nAcompaniantes(), solicitante, actividad);
     }
 
 }

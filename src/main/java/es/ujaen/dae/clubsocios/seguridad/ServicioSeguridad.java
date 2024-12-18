@@ -30,6 +30,10 @@ public class ServicioSeguridad {
                         .requestMatchers(HttpMethod.GET, "/club/usuarios/{email}")
                             .access(new WebExpressionAuthorizationManager("hasRole('DIRECCION') or (hasRole('SOCIO') and #email == principal.username)"))
 
+                        //Sólo un directivo puede acceder a las solicitudes de un usuario (o el propio usuario)
+                        .requestMatchers(HttpMethod.GET, "/club/usuarios/{email}/solicitudes")
+                        .access(new WebExpressionAuthorizationManager("hasRole('DIRECCION') or (hasRole('SOCIO') and #email == principal.username)"))
+
                         //Sólo un directivo puede crear una nueva actividad
                         .requestMatchers(HttpMethod.POST, "/club/actividades").hasRole("DIRECCION")
 
@@ -43,10 +47,10 @@ public class ServicioSeguridad {
                         .requestMatchers(HttpMethod.POST, "/club/solicitudes").hasRole("SOCIO")
 
                         //Sólo los socios pueden cambiar el numero de acompañantes de las solicitudes
-                        .requestMatchers(HttpMethod.PATCH, "/club/solicitudes/{id}/num_acompaniantes").hasRole("SOCIO")
+                        .requestMatchers(HttpMethod.PUT, "/club/solicitudes/{id}/num_acompaniantes").hasRole("SOCIO")
 
                         //Sólo los directivos pueden aprobar solicitudes asignando plazas
-                        .requestMatchers(HttpMethod.PATCH, "/club/solicitudes/{id}/plazas_concedidas").hasRole("DIRECCION")
+                        .requestMatchers(HttpMethod.PUT, "/club/solicitudes/{id}/plazas_concedidas").hasRole("DIRECCION")
 
 
                         //El resto de solicitudes se permiten

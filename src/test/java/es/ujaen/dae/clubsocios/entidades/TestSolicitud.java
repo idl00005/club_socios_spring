@@ -43,7 +43,7 @@ public class TestSolicitud {
         servicioDirectivos.aniadirActividad(actividad);
 
         // Realizar una solicitud con 2 acompañantes
-        servicioSocios.realizarSolicitud(solicitante, actividad, 2);
+        servicioSocios.realizarSolicitud(solicitante.getEmail(), actividad.getId(), 2);
         solicitud = servicioSocios.obtenerSolicitudes(solicitante).get(0);
     }
 

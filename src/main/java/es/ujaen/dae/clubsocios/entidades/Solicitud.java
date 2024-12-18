@@ -54,6 +54,15 @@ public class Solicitud {
         this.fechaSolicitud = LocalDateTime.now();
     }
 
+    public Solicitud(long id, int nAcompaniantes, LocalDateTime fechaSolicitud, int plazasConcedidas, Usuario solicitante, Actividad actividad) {
+        this.id = id;
+        this.nAcompaniantes = nAcompaniantes;
+        this.fechaSolicitud = fechaSolicitud;
+        this.plazasConcedidas = plazasConcedidas;
+        this.solicitante = solicitante;
+        this.actividad = actividad;
+    }
+
     public void modnAcompaniantes(int nAcompaniantes) {
         this.nAcompaniantes = nAcompaniantes;
     }

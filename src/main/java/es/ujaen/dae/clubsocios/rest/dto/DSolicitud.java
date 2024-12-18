@@ -6,6 +6,6 @@ public record DSolicitud (
     int nAcompaniantes,
     LocalDateTime fechaSolicitud,
     int plazasConcedidas,
-    DUsuario solicitante,
-    DActividad actividad
+    String emailUsuario,
+    long idActividad
 ) {}

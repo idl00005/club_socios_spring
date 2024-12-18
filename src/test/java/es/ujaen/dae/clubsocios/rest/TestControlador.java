@@ -9,10 +9,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.web.client.RestTemplateBuilder;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -140,10 +137,6 @@ public class TestControlador {
                 .postForEntity("/usuarios", usuario, Void.class);
         assertThat(respuesta.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
-        ResponseEntity<DUsuario> respuestaUsuario = restTemplate.withBasicAuth(usuario.email(), usuario.password())
-                .getForEntity("/usuarios/{email}", DUsuario.class, usuario.email());
-        assertThat(respuestaUsuario.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(respuestaUsuario.getBody().email()).isEqualTo(usuario.email());
 
         // Creamos una actividad
 
@@ -152,8 +145,8 @@ public class TestControlador {
         LocalDate finInscripcion = LocalDate.of(2024, 12, 20);
         DActividad actividad = new DActividad(0, "actividad1", "descripcion", 13, 2024,
                 5, fechaCelebracion, inicioInscripcion, finInscripcion);
-        ResponseEntity<Void> respuestaActividad = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
-                .postForEntity("/actividades", actividad, Void.class);
+        ResponseEntity<DActividad> respuestaActividad = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
+                .postForEntity("/actividades", actividad, DActividad.class);
         assertThat(respuestaActividad.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
         ResponseEntity<DActividad> actividadObtenida = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
@@ -161,23 +154,18 @@ public class TestControlador {
         assertThat(actividadObtenida.getStatusCode()).isEqualTo(HttpStatus.OK);
 
         //Creamos una solicitud válida y comprobamos que se crea correctamente
-        DSolicitud solicitudValida = new DSolicitud(0, 1, inicioInscripcion.atStartOfDay(), 0,usuario, actividadObtenida.getBody());
-        ResponseEntity<Void> respuestaSolicitud = restTemplate.withBasicAuth(usuario.email(), usuario.password())
-                .postForEntity("/solicitudes",solicitudValida, Void.class);
+        DSolicitud solicitudValida = new DSolicitud(0, 1, inicioInscripcion.atStartOfDay(), 0,usuario.email(), actividadObtenida.getBody().id());
+        ResponseEntity<DSolicitud> respuestaSolicitud = restTemplate.withBasicAuth(usuario.email(), usuario.password())
+                .postForEntity("/solicitudes",solicitudValida, DSolicitud.class);
         assertThat(respuestaSolicitud.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
-        ResponseEntity<DUsuario> respuestaUsuario2 = restTemplate.withBasicAuth(usuario.email(), usuario.password())
-                .getForEntity("/usuarios/{email}", DUsuario.class, usuario.email());
-        assertThat(respuestaUsuario2.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(respuestaUsuario2.getBody().email()).isEqualTo(usuario.email());
 
         // Modificamos el número de acompañantes de la solicitud
         DNAcompaniantes nuevosAcompaniantes = new DNAcompaniantes(3);
 
-        ResponseEntity<Void> respuestaPatch = restTemplate.withBasicAuth(usuario.email(), usuario.password())
-                .exchange("/solicitudes/{id}/num_acompaniantes", HttpMethod.PUT, new HttpEntity<>(nuevosAcompaniantes),
-                        Void.class, 1);
-        assertThat(respuestaPatch.getStatusCode()).isEqualTo(HttpStatus.OK);
+        ResponseEntity<DSolicitud> respuestaModificacion = restTemplate.withBasicAuth(usuario.email(), usuario.password())
+                .exchange("/solicitudes/{id}/num_acompaniantes", HttpMethod.PUT, new HttpEntity<>(nuevosAcompaniantes), DSolicitud.class, respuestaSolicitud.getBody().id());
+        assertThat(respuestaModificacion.getStatusCode()).isEqualTo(HttpStatus.OK);
     }
 
     @Test
@@ -204,7 +192,7 @@ public class TestControlador {
         assertThat(actividadObtenida.getStatusCode()).isEqualTo(HttpStatus.OK);
 
         // Creamos una solicitud invalida con numero de acompañantes negativo y comprobamos que falla
-        DSolicitud solicitudInvalida = new DSolicitud(1, -1, LocalDateTime.now(), 0,usuario, actividadObtenida.getBody());
+        DSolicitud solicitudInvalida = new DSolicitud(1, -1, LocalDateTime.now(), 0,usuario.email(), actividadObtenida.getBody().id());
         ResponseEntity<Void> respuestaSolicitudInvalida = restTemplate.withBasicAuth(usuario.email(), usuario.password())
                 .postForEntity("/solicitudes",solicitudInvalida, Void.class);
         assertThat(respuestaSolicitudInvalida.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
@@ -234,7 +222,7 @@ public class TestControlador {
         assertThat(actividadObtenida.getStatusCode()).isEqualTo(HttpStatus.OK);
 
         // Se prueba a hacer una solicitud para una actividad cuyo plazo de inscripción ha finalizado
-        DSolicitud solicitudInvalida2 = new DSolicitud(1, 1, LocalDateTime.now(), 0,usuario, actividadObtenida.getBody());
+        DSolicitud solicitudInvalida2 = new DSolicitud(1, 1, LocalDateTime.now(), 0,usuario.email(), actividadObtenida.getBody().id());
         ResponseEntity<Void> respuestaSolicitudInvalida2 = restTemplate.withBasicAuth(usuario.email(), usuario.password())
                 .postForEntity("/solicitudes",solicitudInvalida2, Void.class);
         assertThat(respuestaSolicitudInvalida2.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);

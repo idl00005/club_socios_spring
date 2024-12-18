@@ -5,6 +5,7 @@ import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
 import es.ujaen.dae.clubsocios.excepciones.SolicitudFueraPlazo;
+import es.ujaen.dae.clubsocios.excepciones.UsuarioInexistente;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioActividades;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioUsuarios;
 import jakarta.validation.Valid;
@@ -32,17 +33,17 @@ public class ServicioSocios {
 
     /**
      * @brief Realiza una solicitud para una actividad.
-     * @param usuario El usuario que realiza la solicitud.
-     * @param actividad La actividad a la que el usuario desea inscribirse.
+     * @param mailUsuario El usuario que realiza la solicitud.
+     * @param idActividad La actividad a la que el usuario desea inscribirse.
      * @param nAcompaniantes Número de acompañantes que el usuario desea añadir a la solicitud.
      * @throws ActividadInvalida Si la actividad no es válida (comprueba la coherencia de las fechas de la actividad).
      */
     @Transactional
-    public Solicitud realizarSolicitud(@NotNull @Valid Usuario usuario, @NotNull @Valid Actividad actividad, @PositiveOrZero int nAcompaniantes){
+    public Solicitud realizarSolicitud(@NotNull String mailUsuario, @NotNull long idActividad, @PositiveOrZero int nAcompaniantes){
         // Se asegura funcionamiento con entidades desconectadas
-        actividad = repositorioActividades.buscarActividadPorId(actividad.getId()).orElseThrow(ActividadInvalida::new);
+        Actividad actividad = repositorioActividades.buscarActividadPorId(idActividad).orElseThrow(ActividadInvalida::new);
 
-        usuario = repositorioUsuarios.actualizar(usuario);
+        Usuario usuario = repositorioUsuarios.buscar(mailUsuario).orElseThrow(UsuarioInexistente::new);
 
         // actividad.crearSolicitud se encarga de comprobar las plazas dispobibles y la cuota pagada para
         // conceder una plaza automáticamente
