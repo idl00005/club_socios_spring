@@ -80,6 +80,11 @@ public class ServicioSocios {
         return repositorioActividades.obtenerSolicitudesDeUsuarioId(u.getEmail());
     }
 
+
+    public List<Solicitud> obtenerSolicitudDeActividad(@NotNull String idUsuario, long idActividad){
+        return repositorioActividades.obtenerSolicitudDeUsuarioPorActividad(idUsuario, idActividad);
+    }
+
     /**
      * @brief Modifica el número de acompañantes en una solicitud.
      * @param idSolicitud La solicitud cuya cantidad de acompañantes se va a modificar.

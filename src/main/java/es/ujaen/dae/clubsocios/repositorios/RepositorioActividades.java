@@ -56,6 +56,14 @@ public class RepositorioActividades {
     }
 
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<Solicitud> obtenerSolicitudDeUsuarioPorActividad(String idUsuario, long idActividad) {
+        return em.createQuery("SELECT s FROM Solicitud s WHERE s.solicitante.id = :idUsuario AND s.actividad.id = :idActividad", Solicitud.class)
+                .setParameter("idUsuario", idUsuario)
+                .setParameter("idActividad", idActividad)
+                .getResultList();
+    }
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public Optional<Solicitud> obtenerSolicitudPorId(long idSolicitud) {
         return Optional.ofNullable(
                 em.find(Solicitud.class, idSolicitud)

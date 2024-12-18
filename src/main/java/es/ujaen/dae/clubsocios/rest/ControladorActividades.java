@@ -5,6 +5,7 @@ import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.excepciones.*;
 import es.ujaen.dae.clubsocios.rest.dto.*;
+import es.ujaen.dae.clubsocios.seguridad.ServicioCredencialesUsuario;
 import es.ujaen.dae.clubsocios.servicios.ServicioDirectivos;
 import es.ujaen.dae.clubsocios.servicios.ServicioSocios;
 import jakarta.validation.ConstraintViolationException;
@@ -14,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -31,6 +33,9 @@ public class ControladorActividades {
 
     @Autowired
     Mapeador mapeador;
+
+    @Autowired
+    ServicioCredencialesUsuario servicioCredencialesUsuario;
 
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
     @ExceptionHandler({ConstraintViolationException.class, ActividadInvalida.class})
@@ -90,18 +95,30 @@ public class ControladorActividades {
     }
 
     @GetMapping("/actividades/{id}/solicitudes")
-    public ResponseEntity<List<DSolicitud>> obtenerSolicitudesDeActividad(@PathVariable long id) {
+    public ResponseEntity<List<DSolicitud>> obtenerSolicitudesDeActividad(@PathVariable long id, Principal usuarioAutenticado) {
         Optional<Actividad> actividad = servicioDirectivos.obtenerActividadPorId(id);
         if (actividad.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         } else {
+            List<Solicitud> resultado;
+            boolean esDirectivo = servicioCredencialesUsuario.loadUserByUsername(usuarioAutenticado.getName())
+                    .getAuthorities().stream().anyMatch(a->a.getAuthority().equals("ROLE_DIRECCION"));
+
+            if (esDirectivo) {
+                // Si el usuario autenticado es directivo, se devuelven todas las solicitudes de la actividad
+                // Se recogen desde el objeto Actividad, que tiene la relación completa
+                resultado = actividad.get().getSolicitudes();
+            } else {
+                resultado = servicioSocios.obtenerSolicitudDeActividad(usuarioAutenticado.getName(), actividad.get().getId());
+            }
             return ResponseEntity.ok(
-                    actividad.get().getSolicitudes().stream().map(solicitud -> mapeador.dto(solicitud)).toList()
+                    resultado.stream().map(solicitud -> mapeador.dto(solicitud)).toList()
             );
         }
     }
 
     // El directivo usará este endpoint para asignar automáticamente las solicitudes de una actividad
+    // Es un PUT sin cuerpo, sólo con la llamada
     @PutMapping("/actividades/{id}/solicitudes")
     public ResponseEntity<Void> revisarSolicitudes(@PathVariable long id) {
         Optional<Actividad> actividad = servicioDirectivos.obtenerActividadPorId(id);
@@ -145,23 +162,22 @@ public class ControladorActividades {
     }
 
 
-    // Se separan las rutas con put para aislar los atributos a modificar de la solicitud y así controlar permisos
+    // Método para modificar los acompañantes o las plazas concedidas, según quién esté autenticado
     // (Socio modifica acompañantes, Directivo modifica plazas concedidas)
-    @PutMapping("/solicitudes/{id}/num_acompaniantes")
-    public ResponseEntity<Void> modificarNAcompaniantes(@PathVariable long id, @RequestBody DNAcompaniantes dnAcompaniantes) {
+    @PutMapping("/solicitudes/{id}")
+    public ResponseEntity<Void> modificarSolicitud(@PathVariable long id, @RequestBody DDetallesSolicitud dDetallesSolicitud, Principal usuarioAutenticado) {
         try {
-            servicioSocios.modificarAcompaniantesSolicitud(id, dnAcompaniantes.nAcompaninantes());
-        } catch (SolicitudNoEncontrada ex) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-        return ResponseEntity.status(HttpStatus.OK).build();
-    }
+            boolean esDirectivo = servicioCredencialesUsuario.loadUserByUsername(usuarioAutenticado.getName())
+                    .getAuthorities().stream().anyMatch(a->a.getAuthority().equals("ROLE_DIRECCION"));
 
+            if (esDirectivo) {
+                // Si el usuario autenticado es directivo, sólo se modificará las plazas concedidas. El otro campo se ignora
+                servicioDirectivos.aprobarSolicitud(id, dDetallesSolicitud.plazasConcedidas());
+            } else {
+                // Si es socio, sólo se modificará el número de acompañantes. El otro campo se ignora.
+                servicioSocios.modificarAcompaniantesSolicitud(id, dDetallesSolicitud.nAcompaniantes());
+            }
 
-    @PutMapping("/solicitudes/{id}/plazas_concedidas")
-    public ResponseEntity<Void> aprobarSolicitud(@PathVariable long id, @RequestBody DPlazasConcedidas dPlazasConcedidas) {
-        try {
-            servicioDirectivos.aprobarSolicitud(id, dPlazasConcedidas.plazasConcedidas());
         } catch (SolicitudNoEncontrada ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         } catch (PlazasInsuficientes ex) {
@@ -169,6 +185,5 @@ public class ControladorActividades {
         }
         return ResponseEntity.status(HttpStatus.OK).build();
     }
-
 
 }
