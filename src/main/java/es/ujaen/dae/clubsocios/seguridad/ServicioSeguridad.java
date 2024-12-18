@@ -34,13 +34,19 @@ public class ServicioSeguridad {
                         .requestMatchers(HttpMethod.POST, "/club/actividades").hasRole("DIRECCION")
 
                         //Sólo un directivo puede ver las solicitudes de una actividad
-                        .requestMatchers(HttpMethod.POST, "/club/actividades/{id}/solicitudes").hasRole("DIRECCION")
+                        .requestMatchers(HttpMethod.GET, "/club/actividades/{id}/solicitudes").hasRole("DIRECCION")
+
+                        //Sólo un directivo puede hacer que se asignen automáticamente las solicitudes de una actividad
+                        .requestMatchers(HttpMethod.PUT, "/club/actividades/{id}/solicitudes").hasRole("DIRECCION")
 
                         //Sólo los socios (registrados) pueden realizar solicitudes
                         .requestMatchers(HttpMethod.POST, "/club/solicitudes").hasRole("SOCIO")
 
                         //Sólo los socios pueden cambiar el numero de acompañantes de las solicitudes
-                        .requestMatchers(HttpMethod.PUT, "/club/solicitudes/{id}").hasRole("SOCIO")
+                        .requestMatchers(HttpMethod.PATCH, "/club/solicitudes/{id}/num_acompaniantes").hasRole("SOCIO")
+
+                        //Sólo los directivos pueden aprobar solicitudes asignando plazas
+                        .requestMatchers(HttpMethod.PATCH, "/club/solicitudes/{id}/plazas_concedidas").hasRole("DIRECCION")
 
 
                         //El resto de solicitudes se permiten

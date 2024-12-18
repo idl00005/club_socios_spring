@@ -89,6 +89,18 @@ public class ControladorActividades {
         }
     }
 
+    // El directivo usará este endpoint para asignar automáticamente las solicitudes de una actividad
+    @PutMapping("/actividades/{id}/solicitudes")
+    public ResponseEntity<Void> revisarSolicitudes(@PathVariable long id) {
+        Optional<Actividad> actividad = servicioDirectivos.obtenerActividadPorId(id);
+        if (actividad.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } else {
+            servicioDirectivos.revisarSolicitudes(actividad.get());
+            return ResponseEntity.status(HttpStatus.OK).build();
+        }
+    }
+
 
     @GetMapping("/actividades")
     public ResponseEntity<List<DActividad>> obtenerActividadPorTemporada(@RequestParam(required = false) Integer temporada) {
@@ -115,14 +127,30 @@ public class ControladorActividades {
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
-    @PutMapping("/solicitudes/{id}")
+    // Se utiliza Patch en lugar de Put al modificar parcialmente los atributos del recurso
+    // También nos sirve para poder independizar las rutas y asignarle permisos adecuados
+    // (Socio modifica acompañantes, Directivo modifica plazas concedidas)
+    @PatchMapping("/solicitudes/{id}/num_acompaniantes")
     public ResponseEntity<Void> modificarNAcompaniantes(@PathVariable long id, @RequestBody DNAcompaniantes dnAcompaniantes) {
         try {
             servicioSocios.modificarAcompaniantesSolicitud(id, dnAcompaniantes.nAcompaninantes());
         } catch (SolicitudNoEncontrada ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        return ResponseEntity.status(HttpStatus.OK).build();
+    }
+
+
+    @PatchMapping("/solicitudes/{id}/plazas_concedidas")
+    public ResponseEntity<Void> aprobarSolicitud(@PathVariable long id, @RequestBody DPlazasConcedidas dPlazasConcedidas) {
+        try {
+            servicioDirectivos.aprobarSolicitud(id, dPlazasConcedidas.plazasConcedidas());
+        } catch (SolicitudNoEncontrada ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (PlazasInsuficientes ex) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+        return ResponseEntity.status(HttpStatus.OK).build();
     }
 
 }

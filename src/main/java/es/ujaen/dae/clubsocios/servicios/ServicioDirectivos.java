@@ -85,13 +85,14 @@ public class ServicioDirectivos {
     }
 
     /**
-     * @param solicitud     Solicitud a la que se le van a conceder un número de plazas.
+     * @param idSolicitud     Solicitud a la que se le van a conceder un número de plazas.
      * @param cuantasPlazas Número de plazas que se van a conceder a la solicitud
      * @brief Método que permite aprobar manualmente una solicitud en específico, total o parcialmente
      * Un directivo puede asignar un número de plazas aprobadas a la solicitud
      */
     @Transactional
-    public void aprobarSolicitud(@Valid @NotNull Solicitud solicitud, int cuantasPlazas) {
+    public void aprobarSolicitud(long idSolicitud, int cuantasPlazas) {
+        Solicitud solicitud = repositorioActividades.obtenerSolicitudPorId(idSolicitud).orElseThrow(SolicitudNoEncontrada::new);
         Actividad actividad = repositorioActividades.actualizarActividad(solicitud.getActividad());
         actividad.aprobarSolicitud(solicitud, cuantasPlazas);
     }

@@ -263,7 +263,7 @@ class TestServicios {
 		// A tener el cuenta: quedan plazas libres y el socio tiene cuota pagada => Se le asigna automáticamente una plaza
 		Solicitud solicitud = servicioSocios.realizarSolicitud(usuarioValido, actividadValida, 3);
 		// Se aprueban 2 plazas adicionales
-		servicioDirectivos.aprobarSolicitud(solicitud, 2);
+		servicioDirectivos.aprobarSolicitud(solicitud.getId(), 2);
 
 		Actividad actividadActualizada =
 				servicioDirectivos.obtenerActividadPorId(actividadValida.getId()).get();
@@ -286,7 +286,7 @@ class TestServicios {
 		Solicitud solicitud = servicioSocios.realizarSolicitud(usuarioValido, actividadSinPlazas, 2);
 
 		// Se intenta aprobar solicitud
-		assertThatThrownBy(() -> servicioDirectivos.aprobarSolicitud(solicitud, 2))
+		assertThatThrownBy(() -> servicioDirectivos.aprobarSolicitud(solicitud.getId(), 2))
 				.isInstanceOf(PlazasInsuficientes.class);
 
 		Actividad actividadActualizada =

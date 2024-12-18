@@ -55,6 +55,7 @@ public class RepositorioActividades {
                 .getResultList();
     }
 
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public Optional<Solicitud> obtenerSolicitudPorId(long idSolicitud) {
         return Optional.ofNullable(
                 em.find(Solicitud.class, idSolicitud)
