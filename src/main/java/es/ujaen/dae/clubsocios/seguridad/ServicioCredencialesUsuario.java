@@ -17,7 +17,6 @@ public class ServicioCredencialesUsuario implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         Usuario usuario = servicioDirectivos.buscarUsuario(username).orElseThrow(() -> new UsernameNotFoundException(""));
-        System.out.println("CONTRASEÑA " + usuario.getPassword());
         return User.withUsername(usuario.getEmail())
                 .password(usuario.getPassword())
                 .roles(username.equals("admin@club.es") || usuario.isRol() ? "DIRECCION" : "SOCIO")
