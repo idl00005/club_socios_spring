@@ -153,4 +153,15 @@ public class ControladorActividades {
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 
+    @GetMapping("/solicitudes/{email}")
+    public ResponseEntity<List<DSolicitud>> obtenerSolicitudesDeUsuario(@PathVariable String email) {
+        Optional<Usuario> usuario = servicioDirectivos.buscarUsuario(email);
+        if (usuario.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } else {
+            List<Solicitud> solicitudes = usuario.get().getSolicitudes();
+            return ResponseEntity.ok(solicitudes.stream().map(solicitud -> mapeador.dto(solicitud)).toList());
+        }
+    }
+
 }

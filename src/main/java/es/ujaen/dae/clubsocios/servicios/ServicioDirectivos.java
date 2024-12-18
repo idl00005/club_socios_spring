@@ -111,25 +111,6 @@ public class ServicioDirectivos {
         actividad.revisarSolicitudes();
     }
 
-    // Se ejecuta todos los días a las 00:01
-    @Scheduled(cron = "0 1 0 * * *")
-    @Transactional
-    public void asignarPlazasAutomaticamente() {
-        // Actividades con fecha de fin de plazo para el día anterior (son las 00:01)
-        LocalDate ayer = LocalDate.now().minusDays(1);
-
-        List<Long> ids = repositorioActividades.obtenerIdsDeActividadesConFinDeInscripcion(ayer);
-
-        for (long id : ids) {
-            // Por cada actividad cuyo plazo de inscripción acabe de terminar, se revisan sus solicitudes
-            // con el criterio dado
-            Actividad actividad = repositorioActividades.buscarActividadPorId(id).get();
-            actividad.revisarSolicitudes();
-        }
-        servicioCorreo.notificarEstadoFinalSolicitudes();
-    }
-
-
     @Transactional
     public void modificarAcompaniantesSolicitudUsuario(@PositiveOrZero long idSolicitud, @PositiveOrZero int n) {
         Solicitud solicitud = repositorioActividades.obtenerSolicitudPorId(idSolicitud).orElseThrow(SolicitudNoEncontrada::new);

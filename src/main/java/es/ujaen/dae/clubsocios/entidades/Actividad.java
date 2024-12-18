@@ -279,6 +279,7 @@ public class Actividad {
         return new ArrayList<>(solicitudes);
     }
 
+
     public List<Solicitud> getSolicitudesPorUsuario(Usuario usuario) {
         return solicitudes.stream()
                 .filter(solicitud -> solicitud.getSolicitante().equals(usuario))

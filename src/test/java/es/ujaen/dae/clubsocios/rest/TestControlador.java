@@ -1,5 +1,7 @@
 package es.ujaen.dae.clubsocios.rest;
 import es.ujaen.dae.clubsocios.rest.dto.DActividad;
+import es.ujaen.dae.clubsocios.rest.dto.DNAcompaniantes;
+import es.ujaen.dae.clubsocios.rest.dto.DSolicitud;
 import es.ujaen.dae.clubsocios.rest.dto.DUsuario;
 import jakarta.annotation.PostConstruct;
 import org.junit.jupiter.api.Test;
@@ -7,12 +9,15 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -126,84 +131,118 @@ public class TestControlador {
         assertThat(respuesta.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
     }
 
+    @Test
+    @DirtiesContext
+    void testModificarAcompaniantesSolicitud() {
+        // Regitramos un usuario
+        DUsuario usuario = new DUsuario("usu1", "usu1", "test@test.test", "656656656", "password", false, true);
+        ResponseEntity<Void> respuesta = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
+                .postForEntity("/usuarios", usuario, Void.class);
+        assertThat(respuesta.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
-    /*
+        ResponseEntity<DUsuario> respuestaUsuario = restTemplate.withBasicAuth(usuario.email(), usuario.password())
+                .getForEntity("/usuarios/{email}", DUsuario.class, usuario.email());
+        assertThat(respuestaUsuario.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(respuestaUsuario.getBody().email()).isEqualTo(usuario.email());
+
+        // Creamos una actividad
+
+        LocalDate fechaCelebracion = LocalDate.of(2025, 1, 10);
+        LocalDate inicioInscripcion = LocalDate.of(2024, 10, 20);
+        LocalDate finInscripcion = LocalDate.of(2024, 12, 20);
+        DActividad actividad = new DActividad(0, "actividad1", "descripcion", 13, 2024,
+                5, fechaCelebracion, inicioInscripcion, finInscripcion);
+        ResponseEntity<Void> respuestaActividad = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
+                .postForEntity("/actividades", actividad, Void.class);
+        assertThat(respuestaActividad.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+
+        ResponseEntity<DActividad> actividadObtenida = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
+                .getForEntity("/actividades/{id}", DActividad.class, 1);
+        assertThat(actividadObtenida.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        //Creamos una solicitud válida y comprobamos que se crea correctamente
+        DSolicitud solicitudValida = new DSolicitud(0, 1, inicioInscripcion.atStartOfDay(), 0,usuario, actividadObtenida.getBody());
+        ResponseEntity<Void> respuestaSolicitud = restTemplate.withBasicAuth(usuario.email(), usuario.password())
+                .postForEntity("/solicitudes",solicitudValida, Void.class);
+        assertThat(respuestaSolicitud.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+
+        ResponseEntity<DUsuario> respuestaUsuario2 = restTemplate.withBasicAuth(usuario.email(), usuario.password())
+                .getForEntity("/usuarios/{email}", DUsuario.class, usuario.email());
+        assertThat(respuestaUsuario2.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(respuestaUsuario2.getBody().email()).isEqualTo(usuario.email());
+
+        // Modificamos el número de acompañantes de la solicitud
+        DNAcompaniantes nuevosAcompaniantes = new DNAcompaniantes(3);
+
+        ResponseEntity<Void> respuestaPatch = restTemplate.withBasicAuth(usuario.email(), usuario.password())
+                .exchange("/solicitudes/{id}/num_acompaniantes", HttpMethod.PUT, new HttpEntity<>(nuevosAcompaniantes),
+                        Void.class, 1);
+        assertThat(respuestaPatch.getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
+
     @Test
     @DirtiesContext
     void testRealizarSolicitudInvalida() {
-        // Comprueba un usuario valido, actividad valida pero número de acompañantes invalidos
-        assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuarioValido, actividadValida,-1)).isInstanceOf(ConstraintViolationException.class);
-    }
+        // Regitramos un usuario
+        DUsuario usuario = new DUsuario("usu1", "usu1", "test@test.test", "656656656", "password", false, true);
+        ResponseEntity<Void> respuestaUsuario = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
+                .postForEntity("/usuarios", usuario, Void.class);
+        assertThat(respuestaUsuario.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
+        // Creamos una actividad
+        LocalDate fechaCelebracion = LocalDate.of(2025, 1, 10);
+        LocalDate inicioInscripcion = LocalDate.of(2024, 10, 20);
+        LocalDate finInscripcion = LocalDate.of(2024, 12, 20);
+        DActividad actividad = new DActividad(0, "actividad1", "descripcion", 13, 2024,
+                5, fechaCelebracion, inicioInscripcion, finInscripcion);
+        ResponseEntity<Void> respuestaActividad = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
+                .postForEntity("/actividades", actividad, Void.class);
+        assertThat(respuestaActividad.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+
+        ResponseEntity<DActividad> actividadObtenida = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
+                .getForEntity("/actividades/{id}", DActividad.class, 1);
+        assertThat(actividadObtenida.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        // Creamos una solicitud invalida con numero de acompañantes negativo y comprobamos que falla
+        DSolicitud solicitudInvalida = new DSolicitud(1, -1, LocalDateTime.now(), 0,usuario, actividadObtenida.getBody());
+        ResponseEntity<Void> respuestaSolicitudInvalida = restTemplate.withBasicAuth(usuario.email(), usuario.password())
+                .postForEntity("/solicitudes",solicitudInvalida, Void.class);
+        assertThat(respuestaSolicitudInvalida.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+    }
 
     @Test
     @DirtiesContext
-    void testRealizarSolicitud() {
-        int plazasIniciales = actividadValida.getPlazasDisponibles();
+    void testRealizarSolicitudFueraDePlazo() {
+        // Regitramos un usuario
+        DUsuario usuario = new DUsuario("usu1", "usu1", "test@test.test", "656656656", "password", false, true);
+        ResponseEntity<Void> respuestaUsuario = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
+                .postForEntity("/usuarios", usuario, Void.class);
+        assertThat(respuestaUsuario.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
-        Solicitud solicitudRealizada = servicioSocios.realizarSolicitud(usuarioValido, actividadValida, 2);
+        // Creamos una actividad
+        LocalDate fechaCelebracion = LocalDate.of(2026, 1, 10);
+        LocalDate inicioInscripcion = LocalDate.of(2025, 10, 20);
+        LocalDate finInscripcion = LocalDate.of(2025, 12, 20);
+        DActividad actividad = new DActividad(0, "actividad1", "descripcion", 13, 2024,
+                5, fechaCelebracion, inicioInscripcion, finInscripcion);
+        ResponseEntity<Void> respuestaActividad = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
+                .postForEntity("/actividades", actividad, Void.class);
+        assertThat(respuestaActividad.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
-        // Al tener el socio la cuota pagada y la actividad plazas disponibles, la solicitud debe tener una plaza asignada para él
-        assertThat(solicitudRealizada.getPlazasConcedidas()).isEqualTo(1);
+        ResponseEntity<DActividad> actividadObtenida = restTemplate.withBasicAuth(ADMIN_MAIL, ADMIN_PASS)
+                .getForEntity("/actividades/{id}", DActividad.class, 1);
+        assertThat(actividadObtenida.getStatusCode()).isEqualTo(HttpStatus.OK);
 
-        // Se comprueba que de esa forma la actividad tiene una plaza menos que antes de realizar la solicitud
-        Actividad actividadActualizada = servicioDirectivos.obtenerActividadPorId(actividadValida.getId()).get();
-        assertThat(actividadActualizada.getPlazasDisponibles()).isEqualTo(plazasIniciales - 1);
-    }
-    @Test
-    @DirtiesContext
-    void testRealizarSolicitudFueraPlazo() {
         // Se prueba a hacer una solicitud para una actividad cuyo plazo de inscripción ha finalizado
-        Actividad actividadFueraPlazo = new Actividad("fueraPlazo", "fueraPlazo", 2, 2024, 0, fechaCelebracion, LocalDate.of(2024, 1, 1), LocalDate.of(2024, 1, 2));
-        servicioDirectivos.aniadirActividad(actividadFueraPlazo);
-
-        assertThatThrownBy(() -> servicioSocios.realizarSolicitud(usuarioValido, actividadFueraPlazo, 0))
-                .isInstanceOf(SolicitudFueraPlazo.class);
+        DSolicitud solicitudInvalida2 = new DSolicitud(1, 1, LocalDateTime.now(), 0,usuario, actividadObtenida.getBody());
+        ResponseEntity<Void> respuestaSolicitudInvalida2 = restTemplate.withBasicAuth(usuario.email(), usuario.password())
+                .postForEntity("/solicitudes",solicitudInvalida2, Void.class);
+        assertThat(respuestaSolicitudInvalida2.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
     }
 
-    @Test
-    @DirtiesContext
-    void testRealizarSolicitudSinCuotaPagada() {
-        // Comprueba un usuario valido, actividad valida pero número de acompañantes invalidos
-        int plazasIniciales = actividadValida.getPlazasDisponibles();
+    /*
 
-        // Se prueba a hacer una solicitud para un socio sin la cuota pagada
-        Usuario socioSinCuotaPagada = new Usuario("socio99", "apellidos", "email@moroso.com", "623123123", "password", false, false);
-        servicioDirectivos.crearNuevoSocio(socioSinCuotaPagada);
 
-        Solicitud solicitudRealizada = servicioSocios.realizarSolicitud(socioSinCuotaPagada, actividadValida, 3);
-
-        // Al no tener el socio la cuota pagada, aún habiendo plazas disponibles, la solicitud no debe tener asignada plaza para él
-        assertThat(solicitudRealizada.getPlazasConcedidas()).isEqualTo(0);
-
-        // La actividad debe tener el mismo número de plazas disponibles
-        Actividad actividadActualizada = servicioDirectivos.obtenerActividadPorId(actividadValida.getId()).get();
-        assertThat(actividadActualizada.getPlazasDisponibles()).isEqualTo(plazasIniciales);
-    }
-
-    @Test
-    @DirtiesContext
-    void testRealizarSolicitudSinPlazasDisponibles() {
-        Actividad actividadSinPlazas = new Actividad("sinplazas", "sinplazas", 2, 2024, 0, fechaCelebracion, inicioInscripcion, finInscripcion);
-        servicioDirectivos.aniadirActividad(actividadSinPlazas);
-
-        Solicitud solicitudRealizada = servicioSocios.realizarSolicitud(usuarioValido, actividadSinPlazas, 2);
-
-        // El socio tiene la cuota pagada pero la actividad no tiene plazas disponibles -> La solicitud no debe tener plaza concedida
-        assertThat(solicitudRealizada.getPlazasConcedidas()).isEqualTo(0);
-
-        // Se comprueba que de esa forma la actividad sigue teniendo 0 plazas disponibles
-        Actividad actividadActualizada = servicioDirectivos.obtenerActividadPorId(actividadSinPlazas.getId()).get();
-        assertThat(actividadActualizada.getPlazasDisponibles()).isEqualTo(0);
-    }
-
-    @Test
-    @DirtiesContext
-    void testObtenerSolicitudes() {
-        assertEquals(0, servicioSocios.obtenerSolicitudes(usuarioValido).size());
-        servicioSocios.realizarSolicitud(usuarioValido, actividadValida,0);
-        assertEquals(1, servicioSocios.obtenerSolicitudes(usuarioValido).size());
-    }
 
     @Test
     @DirtiesContext

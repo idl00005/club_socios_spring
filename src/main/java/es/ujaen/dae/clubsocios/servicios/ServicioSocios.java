@@ -4,6 +4,7 @@ import es.ujaen.dae.clubsocios.entidades.Actividad;
 import es.ujaen.dae.clubsocios.entidades.Solicitud;
 import es.ujaen.dae.clubsocios.entidades.Usuario;
 import es.ujaen.dae.clubsocios.excepciones.ActividadInvalida;
+import es.ujaen.dae.clubsocios.excepciones.SolicitudFueraPlazo;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioActividades;
 import es.ujaen.dae.clubsocios.repositorios.RepositorioUsuarios;
 import jakarta.validation.Valid;
@@ -80,7 +81,7 @@ public class ServicioSocios {
 
     /**
      * @brief Modifica el número de acompañantes en una solicitud.
-     * @param s La solicitud cuya cantidad de acompañantes se va a modificar.
+     * @param idSolicitud La solicitud cuya cantidad de acompañantes se va a modificar.
      * @param n El número de acompañantes a agregar o quitar.
      */
     public void modificarAcompaniantesSolicitud(@PositiveOrZero long idSolicitud,@PositiveOrZero int n){

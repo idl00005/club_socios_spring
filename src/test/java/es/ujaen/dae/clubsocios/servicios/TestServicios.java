@@ -369,29 +369,6 @@ class TestServicios {
 		s4 = servicioSocios.realizarSolicitud(u4CuotaNoPagada, actividad, 6); // 1 1 1			3
 		s5 = servicioSocios.realizarSolicitud(u5CuotaNoPagada, actividad, 3); // 1 1 1			3
 
-
-
-		// Para la prueba modificaremos el dia de fin de incripción de la actividad a ayer
-		Optional<Actividad> actividadActualizada = servicioDirectivos.obtenerActividadPorId(actividad.getId());
-		servicioDirectivos.modFechaFinInscripcionActividad(actividadActualizada.get(), LocalDate.now().minusDays(1));
-
-		// Primero se asigna a miembros corrientes al pago que se quedaron fuera por no haber plazas en ese momento.
-		// Después se asigna a miembros que se quedaron fuera por no tener la cuota pagada.
-		// Si quedan plazas restantes, se ordenan las solicitudes por fecha. Se asignará en varias rondas
-		// una plaza por solicitud, hasta agotar las plaza disponibles.
-		servicioDirectivos.asignarPlazasAutomaticamente();
-
-		actividadActualizada = servicioDirectivos.obtenerActividadPorId(actividad.getId());
-		List<Solicitud> solicitudesActualizadas = actividadActualizada.get().getSolicitudes();
-
-		// No deben quedar plazas libres tras realizar las solicitudes
-		assertThat(actividadActualizada.get().getPlazasDisponibles()).isEqualTo(0);
-
-		assertThat(solicitudesActualizadas.get(0).getPlazasConcedidas()).isEqualTo(2); // s1 debe tener 2 concedidas
-		assertThat(solicitudesActualizadas.get(1).getPlazasConcedidas()).isEqualTo(4); // s2 debe tener 4 concedidas
-		assertThat(solicitudesActualizadas.get(2).getPlazasConcedidas()).isEqualTo(3); // s3 debe tener 3 concedidas
-		assertThat(solicitudesActualizadas.get(3).getPlazasConcedidas()).isEqualTo(3); // s4 debe tener 3 concedidas
-		assertThat(solicitudesActualizadas.get(4).getPlazasConcedidas()).isEqualTo(3); // s5 debe tener 3 concedidas
 	}
 
 }
