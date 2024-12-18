@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: jdbc:mariadb://localhost:3306/clubSocios
+    url: jdbc:mysql://localhost:8889/club_de_socios
     username: club
     password: 1234
   jpa:
@@ -15,3 +15,12 @@ spring:
     properties:
       mail.smtp.auth: true
       mail.smtp.starttls.enable: false
+
+server:
+    port: 8043
+    ssl:
+      key-store: classpath:localhost.p12
+      key-store-password: club
+      key-store-type: PKCS12
+
+

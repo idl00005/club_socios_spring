@@ -28,6 +28,7 @@ public class TestControlador {
     final String ADMIN_MAIL = "admin@club.es";
     final String ADMIN_PASS = "admin";
 
+    //En producción, funciona con HTTPS (configuración en application.yml)
     @PostConstruct
     void crearRestTemplateBuilder() {
         var restTemplateBuilder = new RestTemplateBuilder()
