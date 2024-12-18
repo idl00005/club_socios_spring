@@ -114,6 +114,8 @@ public class ControladorActividades {
     }
 
 
+
+
     @GetMapping("/actividades")
     public ResponseEntity<List<DActividad>> obtenerActividadPorTemporada(@RequestParam(required = false) Integer temporada) {
         // Valor por defecto si no se especifica, es la temporada actual

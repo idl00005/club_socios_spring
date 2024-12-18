@@ -23,6 +23,7 @@ public class ServicioSeguridad {
                 .sessionManagement(session -> session.disable())
                 .httpBasic(httpBasic -> httpBasic.realmName("club"))
                 .authorizeHttpRequests(request -> request
+
                         //Sólo un directivo puede registrar usuarios (socios u otros directivos)
                         .requestMatchers(HttpMethod.POST, "/club/usuarios").hasRole("DIRECCION")
 
@@ -43,8 +44,9 @@ public class ServicioSeguridad {
                         //Sólo un directivo puede hacer que se asignen automáticamente las solicitudes de una actividad
                         .requestMatchers(HttpMethod.PUT, "/club/actividades/{id}/solicitudes").hasRole("DIRECCION")
 
-                        //Sólo los socios (registrados) pueden realizar solicitudes
-                        .requestMatchers(HttpMethod.POST, "/club/solicitudes").hasRole("SOCIO")
+                        //Sólo los socios y directivos (registrados) pueden realizar solicitudes
+                        .requestMatchers(HttpMethod.POST, "/club/solicitudes")
+                        .hasAnyRole("SOCIO","DIRECCION")
 
                         //Sólo los socios pueden cambiar el numero de acompañantes de las solicitudes
                         .requestMatchers(HttpMethod.PUT, "/club/solicitudes/{id}/num_acompaniantes").hasRole("SOCIO")
