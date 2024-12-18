@@ -34,6 +34,8 @@ public class TestControlador {
         var restTemplateBuilder = new RestTemplateBuilder()
                 .rootUri("http://localhost:" + localPort + "/club");
 
+
+
         restTemplate = new TestRestTemplate(restTemplateBuilder);
     }
 

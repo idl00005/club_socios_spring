@@ -9,3 +9,7 @@ spring:
     properties:
       mail.smtp.auth: true
       mail.smtp.starttls.enable: false
+
+server:
+  ssl:
+    enabled: false
